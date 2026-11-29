@@ -36,16 +36,15 @@ public class PostgresSchoolSearchIndexReaderTests
     }
 
     [Theory]
-    [InlineData("school", 1000, 100)]
-    [InlineData("The Academy", 1000, 100)]
-    [InlineData("school", 10, 10)]
-    [InlineData("sch", 1000, 1000)]
-    [InlineData("st marys school", 1000, 1000)]
-    public async Task BroadQuery_IsCappedButPartialsAndSpecificQueriesAreNot(string query, int requested, int expectedLimit)
+    [InlineData("school", 1000, true)]
+    [InlineData("The Academy", 1000, true)]
+    [InlineData("sch", 1000, false)]
+    [InlineData("st marys school", 1000, false)]
+    public async Task BroadQuery_IsCappedButPartialsAndSpecificQueriesAreNot(string query, int requested, bool isBroadTerm)
     {
         await Reader().SearchAsync(query, requested);
 
-        _repo.Verify(r => r.SearchEstablishmentsAsync(It.IsAny<string>(), expectedLimit, It.IsAny<bool>()), Times.Once);
+        _repo.Verify(r => r.SearchEstablishmentsAsync(It.IsAny<string>(), requested, isBroadTerm), Times.Once);
     }
 
     [Fact]
