@@ -1,14 +1,16 @@
 using SAPSec.Core.Collections;
 using SAPSec.Core.Filtering;
 using SAPSec.Core.Text;
+using System.Reflection;
+using SAPSec.Data.Dto.KS2.Performance;
 using SAPSec.Data.Repositories;
 using static SAPSec.Core.Features.Measures.Measures.Primary;
 
 namespace SAPSec.Core.Features.Measures.Primary;
 
 /// <summary>
-/// KS2 progress scores in reading, writing and maths, filtered by subject (default reading).
-/// Scores can be positive or negative; England is always around 0.
+/// KS2 progress scores in reading, writing and maths, filtered by subject (default reading) and
+/// pupil characteristic (default all pupils). Scores can be positive or negative; England is always around 0.
 /// </summary>
 internal static class Ks2ProgressScores
 {
@@ -103,11 +105,18 @@ internal static class Ks2ProgressScores
         return parsed.HasValue ? (int)Math.Round(parsed.Value, MidpointRounding.AwayFromZero) : null;
     }
 
+    private static string SelectedCharacteristic(CaseInsensitiveDictionary<string> filters) =>
+        filters.ContainsKey(Ks2Progress.Filters.PupilCharacteristic.Key)
+        && Ks2Progress.Filters.PupilCharacteristic.Values.AllValues.Any(v => v.Value.EqualsCaseInsensitive(filters[Ks2Progress.Filters.PupilCharacteristic.Key]))
+            ? filters[Ks2Progress.Filters.PupilCharacteristic.Key]
+            : Ks2Progress.Filters.PupilCharacteristic.Values.AllPupils;
+
     private static (IEnumerable<MeasureAvailableFilter> AvailableFilters, MeasureFieldSelector<Ks2PerformanceData> FieldSelector) ResolveFilters(
         CaseInsensitiveDictionary<string> filters,
         bool useEarliestYearAsLatest)
     {
         var subject = SelectedSubject(filters);
+        var characteristic = SelectedCharacteristic(filters);
 
         IEnumerable<MeasureAvailableFilter> availableFilters = [
             new MeasureAvailableFilter(
@@ -115,42 +124,16 @@ internal static class Ks2ProgressScores
                 Ks2Progress.Filters.Subject.Name,
                 Ks2Progress.Filters.Subject.Values.AllValues.Select(f =>
                     new FilterOption(f.Value, f.Name, f.Value.EqualsCaseInsensitive(subject)))
+                .ToList()),
+            new MeasureAvailableFilter(
+                Ks2Progress.Filters.PupilCharacteristic.Key,
+                Ks2Progress.Filters.PupilCharacteristic.Name,
+                Ks2Progress.Filters.PupilCharacteristic.Values.AllValues.Select(f =>
+                    new FilterOption(f.Value, f.Name, f.Value.EqualsCaseInsensitive(characteristic)))
                 .ToList())
         ];
 
-        MeasureFieldSelector<Ks2PerformanceData> fieldSelector = subject switch
-        {
-            _ when subject.EqualsCaseInsensitive(Ks2Progress.Filters.Subject.Values.Writing) => new(
-                x => x?.EstablishmentPerformance?.WritingProgress_Tot_Cohort_Est_Current_Num,
-                x => x?.EstablishmentPerformance?.WritingProgress_Tot_Cohort_Est_Previous_Num,
-                x => x?.EstablishmentPerformance?.WritingProgress_Tot_Cohort_Est_Previous2_Num,
-                x => x?.LocalAuthorityPerformance?.WritingProgress_Tot_Cohort_LA_Current_Num,
-                x => x?.LocalAuthorityPerformance?.WritingProgress_Tot_Cohort_LA_Previous_Num,
-                x => x?.LocalAuthorityPerformance?.WritingProgress_Tot_Cohort_LA_Previous2_Num,
-                x => x?.EnglandPerformance?.WritingProgress_Tot_Cohort_Eng_Current_Num,
-                x => x?.EnglandPerformance?.WritingProgress_Tot_Cohort_Eng_Previous_Num,
-                x => x?.EnglandPerformance?.WritingProgress_Tot_Cohort_Eng_Previous2_Num),
-            _ when subject.EqualsCaseInsensitive(Ks2Progress.Filters.Subject.Values.Maths) => new(
-                x => x?.EstablishmentPerformance?.MathsProgress_Tot_Cohort_Est_Current_Num,
-                x => x?.EstablishmentPerformance?.MathsProgress_Tot_Cohort_Est_Previous_Num,
-                x => x?.EstablishmentPerformance?.MathsProgress_Tot_Cohort_Est_Previous2_Num,
-                x => x?.LocalAuthorityPerformance?.MathsProgress_Tot_Cohort_LA_Current_Num,
-                x => x?.LocalAuthorityPerformance?.MathsProgress_Tot_Cohort_LA_Previous_Num,
-                x => x?.LocalAuthorityPerformance?.MathsProgress_Tot_Cohort_LA_Previous2_Num,
-                x => x?.EnglandPerformance?.MathsProgress_Tot_Cohort_Eng_Current_Num,
-                x => x?.EnglandPerformance?.MathsProgress_Tot_Cohort_Eng_Previous_Num,
-                x => x?.EnglandPerformance?.MathsProgress_Tot_Cohort_Eng_Previous2_Num),
-            _ => new(
-                x => x?.EstablishmentPerformance?.ReadingProgress_Tot_Cohort_Est_Current_Num,
-                x => x?.EstablishmentPerformance?.ReadingProgress_Tot_Cohort_Est_Previous_Num,
-                x => x?.EstablishmentPerformance?.ReadingProgress_Tot_Cohort_Est_Previous2_Num,
-                x => x?.LocalAuthorityPerformance?.ReadingProgress_Tot_Cohort_LA_Current_Num,
-                x => x?.LocalAuthorityPerformance?.ReadingProgress_Tot_Cohort_LA_Previous_Num,
-                x => x?.LocalAuthorityPerformance?.ReadingProgress_Tot_Cohort_LA_Previous2_Num,
-                x => x?.EnglandPerformance?.ReadingProgress_Tot_Cohort_Eng_Current_Num,
-                x => x?.EnglandPerformance?.ReadingProgress_Tot_Cohort_Eng_Previous_Num,
-                x => x?.EnglandPerformance?.ReadingProgress_Tot_Cohort_Eng_Previous2_Num)
-        };
+        var fieldSelector = ProgressFields.For(subject, characteristic);
 
         // TESTING ONLY (see Flags.Ks2ProgressUseEarliestYearAsLatest): show the 2022 to 2023 scores as the
         // latest year until 2025 to 2026 data is available. The other two years are unchanged.
@@ -165,5 +148,89 @@ internal static class Ks2ProgressScores
         }
 
         return (availableFilters, fieldSelector);
+    }
+
+    /// <summary>
+    /// The progress score fields for a subject and pupil characteristic. They all follow the pattern
+    /// {Subject}Progress_{Characteristic}_Cohort_{Est|LA|Eng}_{Current|Previous|Previous2}_Num, so they are
+    /// looked up by name once, rather than written out for every subject and characteristic (270 fields).
+    /// A missing field fails here at startup instead of quietly showing 'No available data'.
+    /// </summary>
+    internal static class ProgressFields
+    {
+        private static readonly Dictionary<string, string> SubjectNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            [Ks2Progress.Filters.Subject.Values.Reading] = "Reading",
+            [Ks2Progress.Filters.Subject.Values.Writing] = "Writing",
+            [Ks2Progress.Filters.Subject.Values.Maths] = "Maths",
+        };
+
+        private static readonly Dictionary<string, string> CharacteristicCodes = new(StringComparer.OrdinalIgnoreCase)
+        {
+            [Ks2Progress.Filters.PupilCharacteristic.Values.AllPupils] = "Tot",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.Boys] = "Boy",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.Girls] = "Grl",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.Disadvantaged] = "Dis",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.NonDisadvantaged] = "NDi",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.Eal] = "EAL",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.NonMobile] = "NMo",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.HighPriorAttainment] = "HPA",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.MediumPriorAttainment] = "MPA",
+            [Ks2Progress.Filters.PupilCharacteristic.Values.LowPriorAttainment] = "LPA",
+        };
+
+        private static readonly Dictionary<(string Subject, string Characteristic), MeasureFieldSelector<Ks2PerformanceData>> Selectors =
+            SubjectNames.Keys
+                .SelectMany(subject => CharacteristicCodes.Keys.Select(characteristic => (subject, characteristic)))
+                .ToDictionary(x => x, x => Build(x.subject, x.characteristic));
+
+        public static MeasureFieldSelector<Ks2PerformanceData> For(string subject, string characteristic) =>
+            Selectors[(subject.ToLowerInvariant(), characteristic.ToLowerInvariant())];
+
+        private static MeasureFieldSelector<Ks2PerformanceData> Build(string subject, string characteristic)
+        {
+            var prefix = $"{SubjectNames[subject]}Progress_{CharacteristicCodes[characteristic]}_Cohort";
+
+            var school = Years<EstablishmentPerformance>($"{prefix}_Est");
+
+            // Mobility only applies to schools, so there are no non-mobile figures for local authorities or England.
+            if (characteristic.EqualsCaseInsensitive(Ks2Progress.Filters.PupilCharacteristic.Values.NonMobile))
+            {
+                Func<Ks2PerformanceData?, string?> none = _ => null;
+                return new(
+                    x => school.Current(x?.EstablishmentPerformance),
+                    x => school.Previous(x?.EstablishmentPerformance),
+                    x => school.Previous2(x?.EstablishmentPerformance),
+                    none, none, none,
+                    none, none, none);
+            }
+
+            var la = Years<LAPerformance>($"{prefix}_LA");
+            var england = Years<EnglandPerformance>($"{prefix}_Eng");
+
+            return new(
+                x => school.Current(x?.EstablishmentPerformance),
+                x => school.Previous(x?.EstablishmentPerformance),
+                x => school.Previous2(x?.EstablishmentPerformance),
+                x => la.Current(x?.LocalAuthorityPerformance),
+                x => la.Previous(x?.LocalAuthorityPerformance),
+                x => la.Previous2(x?.LocalAuthorityPerformance),
+                x => england.Current(x?.EnglandPerformance),
+                x => england.Previous(x?.EnglandPerformance),
+                x => england.Previous2(x?.EnglandPerformance));
+        }
+
+        private static (Func<T?, string?> Current, Func<T?, string?> Previous, Func<T?, string?> Previous2) Years<T>(string prefix)
+            where T : class =>
+            (Field<T>($"{prefix}_Current_Num"), Field<T>($"{prefix}_Previous_Num"), Field<T>($"{prefix}_Previous2_Num"));
+
+        private static Func<T?, string?> Field<T>(string name) where T : class
+        {
+            var property = typeof(T).GetProperty(name, BindingFlags.Public | BindingFlags.Instance)
+                ?? throw new InvalidOperationException($"{typeof(T).Name} has no progress score field '{name}'.");
+            var getter = property.GetGetMethod()!.CreateDelegate<Func<T, string?>>();
+
+            return x => x is null ? null : getter(x);
+        }
     }
 }

@@ -287,7 +287,134 @@ public class Ks2ProgressScoresPageIntegrationTests(
             ["Schools in England average", "0.0", "No available data", "0.0"]);
     }
 
+    private void SetupPupilCharacteristicScores()
+    {
+        Fixture.Ks2PerformanceRepository.SetupEstablishmentPerformance(
+            Build.Ks2Performance.Establishment("100001", x => x
+                .WithProgress("Writing", current: "0.9")
+                .WithProgressFor("Writing", "Boy", current: "-1.26", prev: "", prev2: "2")
+                .WithProgressFor("Maths", "Grl", current: "4.04")
+                .WithProgressFor("Reading", "NMo", current: "1.5")),
+            Build.Ks2Performance.Establishment("100002", x => x
+                .WithProgressFor("Writing", "Boy", current: "3")
+                .WithProgressFor("Maths", "Grl", current: "-0.5")
+                .WithProgressFor("Reading", "NMo", current: "2.5")),
+            Build.Ks2Performance.Establishment("100003", x => x
+                .WithProgressFor("Writing", "Boy", current: "1")));
+
+        Fixture.Ks2PerformanceRepository.SetupLAPerformance(
+            Build.Ks2Performance.LA("001", x => x
+                .WithProgressFor("Writing", "Boy", current: "-0.44")
+                .WithProgressFor("Reading", "NMo", current: "0.7")));
+
+        Fixture.Ks2PerformanceRepository.SetupEnglandPerformance(
+            Build.Ks2Performance.England(x => x
+                .WithProgressFor("Writing", "Boy", current: "-0.02")
+                .WithProgressFor("Maths", "Grl", current: "0.1")
+                .WithProgressFor("Reading", "NMo", current: "0.3")));
+    }
+
+    [Fact]
+    public async Task SchoolPage_PupilCharacteristicFilter_DefaultsToAllPupilsWithOptionsInOrderAfterSubject()
+    {
+        SetupPrimarySchoolWithSimilarSchools();
+
+        var page = await Fixture.RequestPageAsync(Routes.PrimarySchool("100001").KS2);
+
+        var select = page.ElementWithTestIdShouldExist<IHtmlSelectElement>("progress-characteristic-filter");
+        select.Options.Select(o => o.TrimmedTextContent()).Should().Equal(
+            "All pupils",
+            "Boys",
+            "Girls",
+            "Disadvantaged pupils",
+            "Non-disadvantaged pupils",
+            "English as an additional language",
+            "Non-mobile pupils",
+            "Pupils with high prior attainment",
+            "Pupils with medium prior attainment",
+            "Pupils with low prior attainment");
+        select.Options.Single(o => o.IsSelected).TrimmedTextContent().Should().Be("All pupils");
+        page.QuerySelector("label[for='progress-characteristic-select']")!.TrimmedTextContent().Should().Be("Pupil characteristic");
+
+        // Same filter row as Subject, to its right.
+        var section = page.QuerySelector("section[aria-labelledby='progress-rwm-heading']")!;
+        section.QuerySelectorAll(".app-measure-filter-row select").Select(x => x.GetAttribute("name"))
+            .Should().Equal("progress-subject", "progress-characteristic");
+    }
+
+    [Fact]
+    public async Task SchoolPage_WritingAndBoys_UpdatesTheProgressScoresOnly()
+    {
+        SetupPrimarySchoolWithSimilarSchools();
+        SetupPupilCharacteristicScores();
+
+        var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").KS2}?progress-subject=w&progress-characteristic=boy");
+
+        page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
+            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["Test School 1", "2.0", "No available data", "-1.3"],
+            ["Similar schools average", "No available data", "No available data", "2.0"],
+            ["Local authority schools average", "No available data", "No available data", "-0.4"],
+            ["Schools in England average", "No available data", "No available data", "0.0"]);
+
+        page.ElementWithTestIdShouldExist<IHtmlSelectElement>("progress-characteristic-filter")
+            .Options.Single(o => o.IsSelected).TrimmedTextContent().Should().Be("Boys");
+
+        // Other KS2 measures keep their own default pupil characteristic.
+        page.ElementWithTestIdShouldExist<IHtmlSelectElement>("expected-rwm-characteristic-filter")
+            .Options.Single(o => o.IsSelected).TrimmedTextContent().Should().Be("All pupils");
+    }
+
+    [Fact]
+    public async Task SchoolPage_NonMobile_LocalAuthorityAndEnglandShowNoAvailableData()
+    {
+        SetupPrimarySchoolWithSimilarSchools();
+        SetupPupilCharacteristicScores();
+
+        var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").KS2}?progress-characteristic=nmo");
+
+        page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
+            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["Test School 1", "No available data", "No available data", "1.5"],
+            ["Similar schools average", "No available data", "No available data", "2.5"],
+            ["Local authority schools average", "No available data", "No available data", "No available data"],
+            ["Schools in England average", "No available data", "No available data", "No available data"]);
+    }
+
     // ---------- Comparing to page ----------
+
+    [Fact]
+    public async Task ComparisonPage_MathsAndGirls_ShowsScoresForBothSchoolsAndEngland()
+    {
+        SetupPrimarySchoolWithSimilarSchools();
+        SetupPupilCharacteristicScores();
+
+        var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").Comparison("100002").Ks2}?progress-subject=m&progress-characteristic=grl");
+
+        page.ElementWithTestIdShouldExist<IHtmlSelectElement>("progress-characteristic-filter")
+            .Options.Single(o => o.IsSelected).TrimmedTextContent().Should().Be("Girls");
+        page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
+            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["Test School 1", "No available data", "No available data", "4.0"],
+            ["Test School 2", "No available data", "No available data", "-0.5"],
+            ["Schools in England average", "No available data", "No available data", "0.1"]);
+    }
+
+    [Fact]
+    public async Task ComparisonPage_NonMobile_EnglandShowsNoAvailableData()
+    {
+        SetupPrimarySchoolWithSimilarSchools();
+        SetupPupilCharacteristicScores();
+
+        var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").Comparison("100002").Ks2}?progress-characteristic=nmo");
+
+        page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
+            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["Test School 1", "No available data", "No available data", "1.5"],
+            ["Test School 2", "No available data", "No available data", "2.5"],
+            ["Schools in England average", "No available data", "No available data", "No available data"]);
+    }
+
 
     [Fact]
     public async Task ComparisonPage_ShowsProgressScoresForBothSchoolsAndEngland()

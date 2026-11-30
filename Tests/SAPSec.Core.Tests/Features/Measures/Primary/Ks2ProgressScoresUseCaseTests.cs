@@ -53,6 +53,167 @@ public class Ks2ProgressScoresUseCaseTests
 
     private static Dictionary<string, string> Subject(string value) => new() { [Ks2Progress.Filters.Subject.Key] = value };
 
+    private static Dictionary<string, string> Filters(string subject, string characteristic) => new()
+    {
+        [Ks2Progress.Filters.Subject.Key] = subject,
+        [Ks2Progress.Filters.PupilCharacteristic.Key] = characteristic
+    };
+
+    [Fact]
+    public async Task School_ProgressScores_PupilCharacteristicFilterDefaultsToAllPupilsWithOptionsInOrder()
+    {
+        var response = await _school.Execute(new("100001"));
+
+        response.ProgressScores.Filters.Select(f => f.Key).Should().Equal("progress-subject", "progress-characteristic");
+
+        var filter = response.ProgressScores.Filters.Last();
+        filter.Name.Should().Be("Pupil characteristic");
+        filter.Options.Select(o => o.Name).Should().Equal(
+            "All pupils",
+            "Boys",
+            "Girls",
+            "Disadvantaged pupils",
+            "Non-disadvantaged pupils",
+            "English as an additional language",
+            "Non-mobile pupils",
+            "Pupils with high prior attainment",
+            "Pupils with medium prior attainment",
+            "Pupils with low prior attainment");
+        filter.Options.Single(o => o.Selected).Name.Should().Be("All pupils");
+    }
+
+    [Theory]
+    [InlineData("r", "Reading", "tot", "Tot")]
+    [InlineData("r", "Reading", "boy", "Boy")]
+    [InlineData("r", "Reading", "grl", "Grl")]
+    [InlineData("r", "Reading", "dis", "Dis")]
+    [InlineData("r", "Reading", "ndi", "NDi")]
+    [InlineData("r", "Reading", "eal", "EAL")]
+    [InlineData("r", "Reading", "hpa", "HPA")]
+    [InlineData("r", "Reading", "mpa", "MPA")]
+    [InlineData("r", "Reading", "lpa", "LPA")]
+    [InlineData("w", "Writing", "boy", "Boy")]
+    [InlineData("w", "Writing", "lpa", "LPA")]
+    [InlineData("m", "Maths", "grl", "Grl")]
+    [InlineData("m", "Maths", "hpa", "HPA")]
+    [InlineData("M", "Maths", "EAL", "EAL")]
+    public async Task School_ProgressScores_UseTheSelectedSubjectAndCharacteristic(
+        string subject, string subjectField, string characteristic, string characteristicField)
+    {
+        _performanceRepo.SetupEstablishmentPerformance(
+            Build.Ks2Performance.Establishment("100001", x => x.WithProgressFor(subjectField, characteristicField, "1.26", "-0.5", "2")),
+            Build.Ks2Performance.Establishment("100002", x => x.WithProgressFor(subjectField, characteristicField, "3")),
+            Build.Ks2Performance.Establishment("100003", x => x.WithProgressFor(subjectField, characteristicField, "-1")));
+        _performanceRepo.SetupLAPerformance(
+            Build.Ks2Performance.LA("001", x => x.WithProgressFor(subjectField, characteristicField, "-0.3", "0.2", "")));
+        _performanceRepo.SetupEnglandPerformance(
+            Build.Ks2Performance.England(x => x.WithProgressFor(subjectField, characteristicField, "0.01", "-0.02", "0")));
+
+        var response = await _school.Execute(new("100001", Filters(subject, characteristic)));
+
+        response.ProgressScores.Series.Should().BeEquivalentTo([
+            new MeasureSeries(MeasureSeriesType.CurrentSchool, 1.26m, -0.5m, 2m),
+            new MeasureSeries(MeasureSeriesType.SimilarSchoolsAverage, 1m, null, null),
+            new MeasureSeries(MeasureSeriesType.LASchoolsAverage, -0.3m, 0.2m, null),
+            new MeasureSeries(MeasureSeriesType.EnglandSchoolsAverage, 0.01m, -0.02m, 0m)
+        ], o => o.WithStrictOrdering());
+        response.ProgressScores.Filters.Last().Options.Single(o => o.Selected).Key.Should().Be(characteristic.ToLowerInvariant());
+    }
+
+    [Fact]
+    public async Task School_ProgressScores_NonMobile_HasNoLocalAuthorityOrEnglandScores()
+    {
+        // Mobility is school-level only, so LA and England show 'No available data' even if figures exist.
+        _performanceRepo.SetupEstablishmentPerformance(
+            Build.Ks2Performance.Establishment("100001", x => x.WithProgressFor("Writing", "NMo", "1.5", "0.5", "-1")),
+            Build.Ks2Performance.Establishment("100002", x => x.WithProgressFor("Writing", "NMo", "2")));
+        _performanceRepo.SetupLAPerformance(
+            Build.Ks2Performance.LA("001", x => x.WithProgressFor("Writing", "NMo", "0.4", "0.4", "0.4")));
+        _performanceRepo.SetupEnglandPerformance(
+            Build.Ks2Performance.England(x => x.WithProgressFor("Writing", "NMo", "0.1", "0.1", "0.1")));
+
+        var response = await _school.Execute(new("100001", Filters("w", "nmo")));
+
+        response.ProgressScores.Series.Should().BeEquivalentTo([
+            new MeasureSeries(MeasureSeriesType.CurrentSchool, 1.5m, 0.5m, -1m),
+            new MeasureSeries(MeasureSeriesType.SimilarSchoolsAverage, 2m, null, null),
+            new MeasureSeries(MeasureSeriesType.LASchoolsAverage, null, null, null),
+            new MeasureSeries(MeasureSeriesType.EnglandSchoolsAverage, null, null, null)
+        ], o => o.WithStrictOrdering());
+    }
+
+    [Fact]
+    public async Task School_ProgressScores_TopPerformersFollowThePupilCharacteristic()
+    {
+        _performanceRepo.SetupEstablishmentPerformance(
+            Build.Ks2Performance.Establishment("100001", x => x.WithProgress("Maths", "5").WithProgressFor("Maths", "Dis", "-1")),
+            Build.Ks2Performance.Establishment("100002", x => x.WithProgress("Maths", "-5").WithProgressFor("Maths", "Dis", "2.5")),
+            Build.Ks2Performance.Establishment("100003", x => x.WithProgressFor("Maths", "Dis", "0.5")),
+            Build.Ks2Performance.Establishment("100004", x => x.WithProgressFor("Maths", "Dis", "")));
+
+        var response = await _school.Execute(new("100001", Filters("m", "dis")));
+
+        response.ProgressScores.TopPerformers.Should().BeEquivalentTo([
+            new TopPerformer(1, "100002", "Similar School A", 2.5m),
+            new TopPerformer(2, "100003", "Similar School B", 0.5m),
+            new TopPerformer(3, "100001", "Current School", -1m, IsCurrentSchool: true)
+        ], o => o.WithStrictOrdering());
+    }
+
+    [Fact]
+    public async Task School_ProgressScores_InvalidCharacteristic_FallsBackToAllPupils()
+    {
+        var response = await _school.Execute(new("100001", Filters("r", "not-a-characteristic")));
+
+        response.ProgressScores.Series.First().Current.Should().Be(-1.84m);
+        response.ProgressScores.Filters.Last().Options.Single(o => o.Selected).Name.Should().Be("All pupils");
+    }
+
+    [Fact]
+    public async Task Comparison_ProgressScores_UseTheSelectedSubjectAndCharacteristic()
+    {
+        _performanceRepo.SetupEstablishmentPerformance(
+            Build.Ks2Performance.Establishment("100001", x => x.WithProgressFor("Maths", "LPA", "-2.1", "", "1")),
+            Build.Ks2Performance.Establishment("100002", x => x.WithProgressFor("Maths", "LPA", "0.7")));
+        _performanceRepo.SetupEnglandPerformance(
+            Build.Ks2Performance.England(x => x.WithProgressFor("Maths", "LPA", "0", "0.1", "-0.1")));
+
+        var response = await _comparison.Execute(new("100001", "100002", Filters("m", "lpa")));
+
+        response.ProgressScores.Filters.Select(f => f.Key).Should().Equal("progress-subject", "progress-characteristic");
+        response.ProgressScores.Series.Should().BeEquivalentTo([
+            new MeasureSeries(MeasureSeriesType.CurrentSchool, -2.1m, null, 1m),
+            new MeasureSeries(MeasureSeriesType.ComparatorSchool, 0.7m, null, null),
+            new MeasureSeries(MeasureSeriesType.EnglandSchoolsAverage, 0m, 0.1m, -0.1m)
+        ], o => o.WithStrictOrdering());
+    }
+
+    [Fact]
+    public async Task Comparison_ProgressScores_NonMobile_HasNoEnglandScores()
+    {
+        _performanceRepo.SetupEstablishmentPerformance(
+            Build.Ks2Performance.Establishment("100001", x => x.WithProgressFor("Reading", "NMo", "1")),
+            Build.Ks2Performance.Establishment("100002", x => x.WithProgressFor("Reading", "NMo", "2")));
+        _performanceRepo.SetupEnglandPerformance(
+            Build.Ks2Performance.England(x => x.WithProgressFor("Reading", "NMo", "0.1", "0.1", "0.1")));
+
+        var response = await _comparison.Execute(new("100001", "100002", Filters("r", "nmo")));
+
+        response.ProgressScores.Series.Last().Should().BeEquivalentTo(
+            new MeasureSeries(MeasureSeriesType.EnglandSchoolsAverage, null, null, null));
+    }
+
+    [Fact]
+    public async Task School_UseEarliestProgressYearAsLatest_AppliesToThePupilCharacteristic()
+    {
+        _performanceRepo.SetupEstablishmentPerformance(
+            Build.Ks2Performance.Establishment("100001", x => x.WithProgressFor("Reading", "Grl", "", "", "3.3")));
+
+        var response = await _school.Execute(new("100001", Filters("r", "grl"), UseEarliestProgressYearAsLatest: true));
+
+        response.ProgressScores.Series.First().Current.Should().Be(3.3m);
+    }
+
     [Fact]
     public async Task School_ProgressScores_IsAProgressScoreMeasureForTheLatestKs2Year()
     {
@@ -69,7 +230,7 @@ public class Ks2ProgressScoresUseCaseTests
     {
         var response = await _school.Execute(new("100001"));
 
-        var filter = response.ProgressScores.Filters.Should().ContainSingle().Subject;
+        var filter = response.ProgressScores.Filters.First();
         filter.Key.Should().Be("progress-subject");
         filter.Name.Should().Be("Subject");
         filter.Options.Select(o => o.Name).Should().Equal("Reading", "Writing", "Maths");
@@ -96,7 +257,7 @@ public class Ks2ProgressScoresUseCaseTests
         var response = await _school.Execute(new("100001", Subject(Ks2Progress.Filters.Subject.Values.Writing)));
 
         response.ProgressScores.Series.First().Current.Should().Be(2.1m);
-        response.ProgressScores.Filters.Single().Options.Single(o => o.Selected).Name.Should().Be("Writing");
+        response.ProgressScores.Filters.First().Options.Single(o => o.Selected).Name.Should().Be("Writing");
     }
 
     [Fact]
@@ -113,7 +274,7 @@ public class Ks2ProgressScoresUseCaseTests
         var response = await _school.Execute(new("100001", Subject("not-a-subject")));
 
         response.ProgressScores.Series.First().Current.Should().Be(-1.84m);
-        response.ProgressScores.Filters.Single().Options.Single(o => o.Selected).Name.Should().Be("Reading");
+        response.ProgressScores.Filters.First().Options.Single(o => o.Selected).Name.Should().Be("Reading");
     }
 
     [Fact]

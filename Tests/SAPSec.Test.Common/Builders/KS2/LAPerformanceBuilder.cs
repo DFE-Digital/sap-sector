@@ -526,6 +526,10 @@ public class LAPerformanceBuilder(string laId)
     public LAPerformanceBuilder WithProgress(string subject, string current, string prev = "", string prev2 = "") =>
         WithYears($"{subject}Progress_Tot_Cohort_LA", current, prev, prev2);
 
+    /// <summary>Progress score for a pupil characteristic, e.g. ("Reading", "Boy"). Codes: Tot, Boy, Grl, Dis, NDi, EAL, NMo, HPA, MPA, LPA.</summary>
+    public LAPerformanceBuilder WithProgressFor(string subject, string characteristic, string current, string prev = "", string prev2 = "") =>
+        WithYears($"{subject}Progress_{characteristic}_Cohort_LA", current, prev, prev2);
+
     public LAPerformanceBuilder WithEligiblePupils(string current, string prev = "", string prev2 = "") =>
         WithYears("EligiblePupils_Tot_Cohort_LA", current, prev, prev2);
 

@@ -610,6 +610,10 @@ public class EstablishmentPerformanceBuilder(string urn)
     public EstablishmentPerformanceBuilder WithProgress(string subject, string current, string prev = "", string prev2 = "") =>
         WithYears($"{subject}Progress_Tot_Cohort_Est", current, prev, prev2);
 
+    /// <summary>Progress score for a pupil characteristic, e.g. ("Reading", "Boy"). Codes: Tot, Boy, Grl, Dis, NDi, EAL, NMo, HPA, MPA, LPA.</summary>
+    public EstablishmentPerformanceBuilder WithProgressFor(string subject, string characteristic, string current, string prev = "", string prev2 = "") =>
+        WithYears($"{subject}Progress_{characteristic}_Cohort_Est", current, prev, prev2);
+
     public EstablishmentPerformanceBuilder WithEligiblePupils(string current, string prev = "", string prev2 = "") =>
         WithYears("EligiblePupils_Tot_Cohort_Est", current, prev, prev2);
 
