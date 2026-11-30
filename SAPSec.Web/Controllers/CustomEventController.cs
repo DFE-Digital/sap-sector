@@ -41,8 +41,6 @@ public class CustomEventController(ICustomEventService customEventService, IOpti
     {
         await customEventService.SendCustomEvent(eventData, "details_click");
 
-        await customEventService.IgnoreWebRequestEvent();
-
         return Ok();
     }
 
@@ -50,7 +48,6 @@ public class CustomEventController(ICustomEventService customEventService, IOpti
     {
         if (eventData.LinkUrl.StartsWith(customEventLocations.Value.FeedbackForm))
         {
-            eventData.LinkText = eventData.LinkUrl;
             await customEventService.SendCustomEvent(eventData, "feedback_link_click");
 
             return Ok();
@@ -58,7 +55,6 @@ public class CustomEventController(ICustomEventService customEventService, IOpti
 
         if (eventData.LinkUrl.Contains(customEventLocations.Value.SignIn))
         {
-            eventData.LinkText = eventData.LinkUrl;
             await customEventService.SendCustomEvent(eventData, "cta_start_now_click");
 
             return Ok();
@@ -66,7 +62,6 @@ public class CustomEventController(ICustomEventService customEventService, IOpti
 
         if (eventData.LinkUrl.StartsWith(customEventLocations.Value.MailTo))
         {
-            eventData.LinkText = eventData.LinkUrl;
             await customEventService.SendCustomEvent(eventData, "mailto_link_click");
 
             return Ok();

@@ -58,3 +58,17 @@ In the `CustomEventController`, the event data is checked to determine the type 
 
 
 
+
+## Custom event data model
+
+Custom events store their interaction data as named `DATA` key/value pairs with fixed keys per event type. A value is never used as a key. The page the user was on is recorded in `request_referer` (and `request_path`), taken from the `Referer` header of the `/custom-event-tracking` request.
+
+| event_type | DATA keys |
+| --- | --- |
+| `cta_start_now_click` | `link_text`, `link_url` |
+| `outbound_link_click` | `link_text`, `link_url` |
+| `mailto_link_click` | `link_text`, `link_url` |
+| `feedback_link_click` | `link_text`, `link_url` |
+| `details_click` | `section_name`, `details_label`, `interaction_type` (`open` or `close`) |
+
+`details_click` fires from the `toggle` event on any `<details>` element, so it covers mouse and keyboard (Enter/Space) activation, once per expand or collapse. `section_name` is the heading of the enclosing labelled `<section>`, otherwise the nearest preceding `h2`.
