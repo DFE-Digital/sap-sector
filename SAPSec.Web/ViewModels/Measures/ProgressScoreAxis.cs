@@ -4,7 +4,8 @@ namespace SAPSec.Web.ViewModels.Measures;
 /// Works out a chart axis for progress scores, which can be positive or negative with no fixed range
 /// (most are between -5 and 5, but outliers such as -25 or 30 are possible).
 /// The axis always includes 0 so bars diverge from a central baseline, and uses a "nice" step so
-/// there are no more than <see cref="MaxIntervals"/> gridlines.
+/// there are no more than <see cref="MaxIntervals"/> gridlines. Negative scores get at least one step of
+/// space before the axis minimum, for the value label shown past the end of a small negative bar.
 /// </summary>
 public static class ProgressScoreAxis
 {
@@ -28,6 +29,14 @@ public static class ProgressScoreAxis
         {
             var min = Math.Floor(low / step) * step;
             var max = Math.Ceiling(high / step) * step;
+
+            // A negative bar's value label sits to the left of the bar when it doesn't fit inside. If the
+            // lowest score is close to the axis minimum there's no room for it and it overlaps the school
+            // names, so leave at least one full step of space past the lowest negative score.
+            if (low < 0m)
+            {
+                min -= step;
+            }
 
             if ((max - min) / step <= MaxIntervals)
             {

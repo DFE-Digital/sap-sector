@@ -179,7 +179,8 @@ function getBarLabelText(value, axisSuffix) {
     return `${value}${axisSuffix}`;
 }
 
-function canBarFitLabel(ctx, axisSuffix) {
+// `margin` is the space needed around the label inside the bar (default: the inside offset on both sides).
+function canBarFitLabel(ctx, axisSuffix, margin = CHART_CONFIG.bar.datalabels.defaultOffset * 2) {
     const value = ctx.dataset.data[ctx.dataIndex];
     if (value === null || value === undefined || Number.isNaN(value)) {
         return false;
@@ -204,7 +205,7 @@ function canBarFitLabel(ctx, axisSuffix) {
     const labelWidth = canvasContext.measureText(getBarLabelText(value, axisSuffix)).width;
     canvasContext.restore();
 
-    return barLength >= labelWidth + (CHART_CONFIG.bar.datalabels.defaultOffset * 2);
+    return barLength >= labelWidth + margin;
 }
 
 function isMobileViewport() {
@@ -248,17 +249,47 @@ function isNegativeBar(ctx) {
     return ctx.dataset.data[ctx.dataIndex] < 0;
 }
 
+// Whether there is room for a negative bar's label to the left of the bar, inside the chart area.
+// Further left are the school names, which the label would overlap.
+function hasRoomLeftOfNegativeBar(ctx, axisSuffix) {
+    const value = ctx.dataset.data[ctx.dataIndex];
+    const xScale = ctx.chart?.scales?.x;
+    const chartArea = ctx.chart?.chartArea;
+    const canvasContext = ctx.chart?.ctx;
+    if (!xScale || !chartArea || !canvasContext) {
+        return true;
+    }
+
+    const font = Chart.helpers.toFont(ctx.chart.options?.plugins?.datalabels?.font);
+    canvasContext.save();
+    canvasContext.font = font.string;
+    const labelWidth = canvasContext.measureText(getBarLabelText(value, axisSuffix)).width;
+    canvasContext.restore();
+
+    const room = xScale.getPixelForValue(value) - chartArea.left;
+    return room >= labelWidth + CHART_CONFIG.bar.datalabels.smallValueOffset;
+}
+
 function isBarLabelInside(ctx, axisSuffix, barLabelAlign) {
     if (barLabelAlign) {
         return barLabelAlign === CHART_CONFIG.bar.datalabels.defaultAlign;
     }
 
-    if (isMobileViewport()) {
-        return isLargeEnoughForInsideLabel(ctx.dataset.data[ctx.dataIndex], ctx)
-            && canBarFitLabel(ctx, axisSuffix);
+    const fits = canBarFitLabel(ctx, axisSuffix);
+
+    // A negative bar's label goes outside to the left; if there's no room there, keep it inside the bar
+    // whenever it fits (with a smaller margin on the bar's end), rather than letting it overlap the school names.
+    if (isNegativeBar(ctx)
+        && !hasRoomLeftOfNegativeBar(ctx, axisSuffix)
+        && canBarFitLabel(ctx, axisSuffix, CHART_CONFIG.bar.datalabels.defaultOffset + CHART_CONFIG.bar.datalabels.smallValueOffset)) {
+        return true;
     }
 
-    return canBarFitLabel(ctx, axisSuffix);
+    if (isMobileViewport()) {
+        return isLargeEnoughForInsideLabel(ctx.dataset.data[ctx.dataIndex], ctx) && fits;
+    }
+
+    return fits;
 }
 
 // chartjs-plugin-datalabels treats a horizontal bar's 'end' anchor as its right-hand edge whatever the
