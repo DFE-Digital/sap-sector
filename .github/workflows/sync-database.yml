@@ -10,6 +10,7 @@ on:
         type: choice
         options:
         - test
+        - preapproval
         - production
       target-environment:
         description: Target environment to restore
@@ -18,6 +19,7 @@ on:
         type: choice
         options:
         - test
+        - preapproval
         - production
       exclude-tables:
         description: Tables to exclude from backup (space-separated list, optional)
@@ -41,7 +43,7 @@ env:
   SERVICE_NAME: get-school-improvement-insights
   SERVICE_SHORT: sapsec
   TF_VARS_PATH: terraform/application/config
-  POSTGRES_VERSION: 16
+  POSTGRES_VERSION: 18
 
 jobs:
   backup:
@@ -63,7 +65,7 @@ jobs:
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
 
-    - name: Setup postgres client
+    - name: Set up postgres client
       uses: DFE-Digital/github-actions/install-postgres-client@master
       with:
         version: ${{ env.POSTGRES_VERSION }}
@@ -249,7 +251,7 @@ jobs:
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
 
-    - name: Setup postgres client
+    - name: Set up postgres client
       uses: DFE-Digital/github-actions/install-postgres-client@master
       with:
         version: ${{ env.POSTGRES_VERSION }}

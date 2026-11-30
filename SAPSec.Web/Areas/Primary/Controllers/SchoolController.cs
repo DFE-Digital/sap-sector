@@ -12,6 +12,7 @@ using SAPSec.Core.Features.SimilarSchools.UseCases;
 using SAPSec.Core.UseCases;
 using SAPSec.Web.Areas.Shared.ViewModels;
 using SAPSec.Web.Areas.Shared.ViewModels.School;
+using SAPSec.Web.Authorization;
 using SAPSec.Web.Constants;
 using SAPSec.Web.Filters;
 using SAPSec.Web.Services;
@@ -27,7 +28,7 @@ namespace SAPSec.Web.Areas.Primary.Controllers;
 /// </summary>
 [Area("Primary")]
 [Route("school/primary/{urn}")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.SchoolAccess)]
 [RequireSchoolPhase(ExpectedSchoolPhase.Primary)]
 public class SchoolController(
         IUseCase<GetSchoolInfoRequest, GetSchoolInfoResponse> getSchoolInfoUseCase,
@@ -41,6 +42,7 @@ public class SchoolController(
     : Controller
 {
     private const string SharedKs2PerformanceMeasuresView = "~/Areas/Shared/Views/School/Ks2PerformanceMeasures.cshtml";
+    private const string SharedWhatIsASimilarSchoolView = "~/Areas/Shared/Views/School/WhatIsASimilarSchool.cshtml";
 
     [HttpGet]
     public async Task<IActionResult> Index(string urn)
@@ -122,7 +124,16 @@ public class SchoolController(
     {
         var response = await getSchoolInfoUseCase.Execute(new(urn));
         await PopulateViewData(response.School);
-        return View(SchoolInfoViewModel.FromSchoolInfo(response.School));
+
+        var similarSchoolsResponse = await GetSimilarSchoolsAsync(response.School.Urn);
+
+        var model = new WhatIsASimilarSchoolViewModel(
+            SchoolInfoViewModel.FromSchoolInfo(response.School),
+            Routes.PrimarySchool(response.School.Urn).Overview,
+            Routes.PrimarySchool(response.School.Urn).ViewSimilarSchools,
+            similarSchoolsResponse.HasSimilarSchools);
+
+        return View(SharedWhatIsASimilarSchoolView, model);
     }
 
     [HttpGet]

@@ -68,6 +68,10 @@
   padding-top: 0px;
 }
 
+.govuk-footer__link[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}
+
 .govuk-header__container {
   display: flex;
   align-items: center;
@@ -1106,6 +1110,11 @@
     &:has(.govuk-input--error):after {
       border-color: #d4351c;
     }
+  }
+
+  // Rates that are not percentages (e.g. per 100 pupils) have no % suffix
+  .app-filter-range__input--no-suffix:after {
+    display: none;
   }
 
   .app-filter-range__from {

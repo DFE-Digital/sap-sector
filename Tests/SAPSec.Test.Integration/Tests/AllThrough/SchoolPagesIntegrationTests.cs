@@ -146,9 +146,9 @@ public class SchoolPagesIntegrationTests(
                 "Compare data from previous academic years",
                 "If you expected to see similar schools");
         page.QuerySelector(".app-overview__lead").Should().BeNull();
-        var supportLink = page.QuerySelector(".app-overview a[href='mailto:schoolinsights.support@education.gov.uk']");
+        var supportLink = page.QuerySelector($".app-overview a[href='mailto:{LayoutConstants.SupportEmail}']");
         supportLink.Should().NotBeNull();
-        supportLink!.TextContent.Trim().Should().Be("schoolinsights.support@education.gov.uk");
+        supportLink!.TextContent.Trim().Should().Be(LayoutConstants.SupportEmail);
     }
 
     [Fact]
@@ -698,7 +698,7 @@ public class SchoolPagesIntegrationTests(
             && x.GetAttribute("rel") == "noopener noreferrer");
 
         links.Should().Contain(x =>
-            x.TextContent.Trim() == "View your education data (VYED) (opens in new tab)"
+            x.TextContent.Trim() == "View your education data (opens in new tab)"
             && x.GetAttribute("href") == "https://viewyourdata.education.gov.uk/"
             && x.GetAttribute("target") == "_blank"
             && x.GetAttribute("rel") == "noopener noreferrer");
@@ -716,11 +716,11 @@ public class SchoolPagesIntegrationTests(
         var homeBreadcrumb = page.QuerySelector(".govuk-breadcrumbs__link");
         homeBreadcrumb.Should().NotBeNull();
         homeBreadcrumb!.TextContent.Trim().Should().Be("Home");
-        homeBreadcrumb.GetAttribute("href").Should().Be(Routes.FindASchool());
+        homeBreadcrumb.GetAttribute("href").Should().Be(Routes.UserHome);
     }
 
     [Fact]
-    public async Task OverviewPage_HomeBreadcrumb_LinksToFindASchool()
+    public async Task OverviewPage_HomeBreadcrumb_LinksToStartPage()
     {
         SetupAllThroughSchool();
         Fixture.SimilarSchoolsPrimaryRepository.SetupGroups(Build.PrimaryGroup(Urn, ["100002"]));
@@ -730,7 +730,7 @@ public class SchoolPagesIntegrationTests(
         var homeBreadcrumb = page.QuerySelector(".govuk-breadcrumbs__link");
         homeBreadcrumb.Should().NotBeNull();
         homeBreadcrumb!.TextContent.Trim().Should().Be("Home");
-        homeBreadcrumb.GetAttribute("href").Should().Be(Routes.FindASchool());
+        homeBreadcrumb.GetAttribute("href").Should().Be(Routes.UserHome);
     }
 
     [Fact]
