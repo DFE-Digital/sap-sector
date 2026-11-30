@@ -975,6 +975,7 @@ jobs:
               -n "${AKS_NAMESPACE}" \
               -t 28800 \
               -x \
+              -q \
               -i "$GITHUB_WORKSPACE/SAPData/Sql/run_all.sql" \
               "${KONDUIT_APP_NAME}" -- \
               psql -X -v ON_ERROR_STOP=1 -f - 2>&1 | tee "$log_file"
