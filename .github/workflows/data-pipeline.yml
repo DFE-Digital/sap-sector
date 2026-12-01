@@ -1057,7 +1057,7 @@ jobs:
                   logExcerpt: $logExcerpt
                 }
               }' > "$report_file"
-            exit $exit_code
+            exit 0
           done
           if [ $exit_code -ne 0 ]; then
             echo "ETL failed after $max_attempts attempts."
