@@ -39,6 +39,9 @@ module "application_configuration" {
     LoadTesting__BypassAuthentication  = "true"
   } : {}, var.config == "preapproval" ? {
     ASPNETCORE_ENVIRONMENT = var.load_testing_bypass_authentication ? "Preapproval" : "Production"
+  } : {}, var.config == "preapproval" && var.load_testing_bypass_authentication ? {
+    # Authorization still resolves the DfE Sign-in API client during health checks.
+    DsiConfiguration__ApiUri = "https://api.signin.education.gov.uk"
   } : {})
   secret_variables = merge({
     DATABASE_URL                                = module.postgres.url
