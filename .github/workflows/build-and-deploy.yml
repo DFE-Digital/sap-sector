@@ -466,7 +466,13 @@ jobs:
           # and JIT on the wide KS4 views use more memory than the pod has and the worker is OOM-killed, so run the
           # restore in a single process without JIT.
           RESTORE_FILE="seed-restore.sql.gz"
-          { printf 'SET max_parallel_workers_per_gather = 0;\nSET jit = off;\n'; gzip -dc "${BACKUP_FILE}"; } | gzip > "${RESTORE_FILE}"
+          {
+            printf 'SET max_parallel_workers_per_gather = 0;\n'
+            printf 'SET jit = off;\n'
+
+            gzip -dc "${BACKUP_FILE}" |
+              grep -v '^Using app .* to connect to database'
+          } | gzip > "${RESTORE_FILE}"
           gzip -t "${RESTORE_FILE}"
           BACKUP_FILE="${RESTORE_FILE}"
 
@@ -1002,7 +1008,13 @@ jobs:
           # and JIT on the wide KS4 views use more memory than the pod has and the worker is OOM-killed, so run the
           # restore in a single process without JIT.
           RESTORE_FILE="seed-restore.sql.gz"
-          { printf 'SET max_parallel_workers_per_gather = 0;\nSET jit = off;\n'; gzip -dc "${BACKUP_FILE}"; } | gzip > "${RESTORE_FILE}"
+          {
+            printf 'SET max_parallel_workers_per_gather = 0;\n'
+            printf 'SET jit = off;\n'
+
+            gzip -dc "${BACKUP_FILE}" |
+              grep -v '^Using app .* to connect to database'
+          } | gzip > "${RESTORE_FILE}"
           gzip -t "${RESTORE_FILE}"
           BACKUP_FILE="${RESTORE_FILE}"
 
