@@ -63,12 +63,9 @@ public class PostgresEstablishmentRepository : IEstablishmentRepository
         var head = string.Join(' ', tokens.Take(tokens.Count - 1));
         var last = tokens[^1];
 
-        var sw = Stopwatch.StartNew();
-
         using var conn = await _factory.Create().OpenConnectionAsync();
 
-        var connectMs = sw.ElapsedMilliseconds;
-
+        //standard ranked search with ts_rank_cd for relevance ranking
         const string RankedSql = """
             WITH q AS (
                 SELECT to_tsquery('simple', concat_ws(' & ',
@@ -85,7 +82,8 @@ public class PostgresEstablishmentRepository : IEstablishmentRepository
             ORDER BY ts_rank_cd(s."SearchFTS", q.tsq) DESC, e."EstablishmentName"
             LIMIT @maxResults;
         """;
-        
+
+        //create a temporary table of candidates for broad term search to avoid ranking a large number of results
         const string BroadTermSql = """
             WITH q AS (
                 SELECT to_tsquery('simple', concat_ws(' & ',
@@ -108,15 +106,12 @@ public class PostgresEstablishmentRepository : IEstablishmentRepository
         LIMIT @maxResults;
         """;
 
+        //use for broad term search to get a set of candidates and then rank them by relevance
         var candidateLimit = Math.Max(maxResults * 5, 100);
 
         var sql = isBroadTerm ? BroadTermSql : RankedSql;
 
         var result = (await conn.QueryAsync<EstablishmentSearchHit>(sql, new { head, last, maxResults, candidateLimit })).ToList();
-
-        sw.Stop();
-
-        Console.WriteLine($"SearchEstablishments '{query}' returned {result.Count} hits in {sw.ElapsedMilliseconds} ms (connect {connectMs} ms)");
 
         return result;
     }
