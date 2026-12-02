@@ -21,13 +21,13 @@ public class LegacySchoolRouteController(IRequestSchoolAccessor requestSchoolAcc
         var segmentPath = segment is null ? string.Empty : $"/{Uri.EscapeDataString(segment)}";
 
         if (schoolDetails.IsAllThroughSchool())
-            return Redirect($"/school/all-through/{urn}{segmentPath}");
+            return LocalRedirect($"/school/all-through/{urn}{segmentPath}");
 
         if (schoolDetails.IsPrimarySchool())
-            return Redirect($"/school/primary/{urn}{segmentPath}");
+            return LocalRedirect($"/school/primary/{urn}{segmentPath}");
 
         if (schoolDetails.IsSecondarySchool())
-            return Redirect($"/school/secondary/{urn}{segmentPath}");
+            return LocalRedirect($"/school/secondary/{urn}{segmentPath}");
 
         return NotFound();
     }
