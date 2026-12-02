@@ -14,6 +14,6 @@ public abstract class JsonRepositoryIntegrationTests(
 
     public virtual async Task DisposeAsync()
     {
-        await Fixture.ClearDown();
+        await Fixture.ClearDownAsync();
     }
 }

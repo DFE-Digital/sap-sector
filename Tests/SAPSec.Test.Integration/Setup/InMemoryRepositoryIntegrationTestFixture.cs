@@ -39,7 +39,7 @@ public class InMemoryRepositoryIntegrationTestFixture : IntegrationTestFixture
     protected override IntegrationTestsWebApplicationFactory CreateWebApplicationFactory() =>
         new InMemoryRepositoryIntegrationTestsWebApplicationFactory();
 
-    public override async Task ClearDown()
+    public override async Task ClearDownAsync()
     {
         EstablishmentRepository.ClearDown();
         SimilarSchoolsSecondaryRepository.ClearDown();
@@ -50,6 +50,6 @@ public class InMemoryRepositoryIntegrationTestFixture : IntegrationTestFixture
         AbsenceRepository.ClearDown();
         ExclusionsRepository.ClearDown();
         RiseResourcesRepository.ClearDown();
-        await Cache.Clear();
+        await Cache.ClearAsync();
     }
 }

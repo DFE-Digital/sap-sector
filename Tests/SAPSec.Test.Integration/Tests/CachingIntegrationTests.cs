@@ -49,7 +49,7 @@ public class CachingIntegrationTests(
                 Build.SecondaryValues("100004"),
                 Build.SecondaryValues("100005"),
                 Build.SecondaryValues("100006"));
-            
+
         Fixture.Cache.GetAllKeys("UseCase::").Should().BeEmpty();
 
         return base.InitializeAsync();
@@ -123,7 +123,7 @@ public class CachingIntegrationTests(
         Fixture.EstablishmentRepository.VerifyEstablishment("100001", e =>
             e.EstablishmentName.Should().Be("MODIFIED SCHOOL"));
 
-        await Fixture.Cache.Clear();
+        await Fixture.Cache.ClearAsync();
 
         var newPage = await Fixture.RequestPageAsync(Routes.PrimarySchool("100001").KS2);
         newPage.SchoolName().Should().Be("MODIFIED SCHOOL");
@@ -331,7 +331,7 @@ file static class TestExtensions
         school.Urn.Should().Be(urn);
         school.Name.Should().Be(name);
     }
-    
+
     public static void ShouldMatch(this SchoolWithCoordinates school, string urn, string name)
     {
         school.School.Urn.Should().Be(urn);

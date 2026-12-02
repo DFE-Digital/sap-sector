@@ -62,7 +62,7 @@ public abstract class IntegrationTestFixture : IAsyncLifetime
 
     public virtual async Task DisposeAsync()
     {
-        await ClearDown();
+        await ClearDownAsync();
         Client?.Dispose();
         NonRedirectingClient?.Dispose();
 
@@ -107,6 +107,6 @@ public abstract class IntegrationTestFixture : IAsyncLifetime
         return document;
     }
 
-    public abstract Task ClearDown();
+    public abstract Task ClearDownAsync();
     protected abstract IntegrationTestsWebApplicationFactory CreateWebApplicationFactory();
 }

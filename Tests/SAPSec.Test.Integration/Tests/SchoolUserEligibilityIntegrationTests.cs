@@ -32,7 +32,7 @@ public class SchoolUserEligibilityIntegrationTests(InMemoryRepositoryIntegration
         fixture.FeatureFlagService.ClearOverrides(Flags.EnableFindASchool);
         fixture.FeatureFlagService.ClearOverrides(Flags.EnablePrimarySchools);
         fixture.FeatureFlagService.ClearOverrides(Flags.EnableAllThroughSchools);
-        await fixture.ClearDown();
+        await fixture.ClearDownAsync();
     }
 
     public static IEnumerable<object[]> EligibilityCases()

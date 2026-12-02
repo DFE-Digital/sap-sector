@@ -1,7 +1,8 @@
 namespace SAPSec.Core.Caching;
 
-public interface ICache
+public interface ICache : IAsyncDisposable
 {
-    Task<TValue> TryGet<TValue>(string key, Func<Task<TValue>> getValue);
-    Task Clear();
+    Task<TValue?> GetAsync<TValue>(string key) where TValue : class;
+    Task SetAsync<TValue>(string key, TValue value) where TValue : class;
+    Task ClearAsync();
 }

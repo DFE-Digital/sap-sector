@@ -26,7 +26,7 @@ public static class ServiceCollectionExtensions
         }
         else
         {
-            services.AddSingleton<ICache, PassThroughCache>();
+            services.AddSingleton<ICache, NoOpCache>();
         }
     }
 

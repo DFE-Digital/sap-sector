@@ -5,8 +5,15 @@ namespace SAPSec.Core.Caching;
 /// of <see cref="ICache"/> is still expected, e.g. in automated tests when cleardown is done after every test, or
 /// <see cref="CachedUseCase{TRequest, TResponse}"/> which expects an <see cref="ICache"/> instance.
 /// </summary>
-public class PassThroughCache : ICache
+public class NoOpCache : ICache
 {
-    public Task<TValue> TryGet<TValue>(string key, Func<Task<TValue>> getValue) => getValue();
-    public Task Clear() => Task.CompletedTask;
+    public Task<TValue?> GetAsync<TValue>(string key)
+        where TValue : class => Task.FromResult((TValue?)null);
+
+    public Task SetAsync<TValue>(string key, TValue value)
+        where TValue : class => Task.CompletedTask;
+
+    public Task ClearAsync() => Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

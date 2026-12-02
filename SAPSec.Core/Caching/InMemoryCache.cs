@@ -13,7 +13,8 @@ public class InMemoryCache : ICache
 {
     private Dictionary<string, string?> _store = new();
 
-    public async Task<TValue> TryGet<TValue>(string key, Func<Task<TValue>> getValue)
+    public Task<TValue?> GetAsync<TValue>(string key)
+        where TValue : class
     {
         if (_store.TryGetValue(key, out var json))
         {
@@ -21,7 +22,7 @@ public class InMemoryCache : ICache
             {
                 if (json is not null && JsonSerializer.Deserialize<TValue>(json) is TValue cachedValue)
                 {
-                    return cachedValue;
+                    return Task.FromResult((TValue?)cachedValue);
                 }
             }
             catch (JsonException ex)
@@ -30,17 +31,27 @@ public class InMemoryCache : ICache
             }
         }
 
-        var value = await getValue();
-        _store[key] = JsonSerializer.Serialize(value);
-
-        return value;
+        return Task.FromResult((TValue?)default);
     }
 
-    public Task Clear()
+    public Task SetAsync<TValue>(string key, TValue value)
+        where TValue : class
+    {
+        _store[key] = JsonSerializer.Serialize(value);
+
+        return Task.CompletedTask;
+    }
+
+    public Task ClearAsync()
     {
         _store.Clear();
 
         return Task.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        return ValueTask.CompletedTask;
     }
 
     public List<TValue> GetAllValues<TValue>(string keyPrefix = "") =>

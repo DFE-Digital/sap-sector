@@ -11,18 +11,16 @@ namespace SAPSec.Infrastructure.Redis;
 /// </summary>
 /// <param name="settings">Settings object containing the Redis connection string</param>
 /// <param name="logger">Logger object</param>
-public class RedisCache(IOptions<RedisSettings> settings, ILogger<RedisCache> logger) : ICache, IDisposable
+public class RedisCache(IOptions<RedisSettings> settings, ILogger<RedisCache> logger) : ICache
 {
-    private ConnectionMultiplexer _conn = ConnectionMultiplexer.Connect(settings.Value.ConnectionString);
+    private Lazy<ConnectionMultiplexer> _conn = new Lazy<ConnectionMultiplexer>(
+        () => ConnectionMultiplexer.Connect(settings.Value.ConnectionString),
+        LazyThreadSafetyMode.ExecutionAndPublication);
 
-    public void Dispose()
+    public async Task<TValue?> GetAsync<TValue>(string key)
+        where TValue : class
     {
-        _conn.Dispose();
-    }
-
-    public async Task<TValue> TryGet<TValue>(string key, Func<Task<TValue>> getValue)
-    {
-        var db = _conn.GetDatabase();
+        var db = _conn.Value.GetDatabase();
 
         var json = (string?)(await db.StringGetAsync(key));
 
@@ -38,16 +36,21 @@ public class RedisCache(IOptions<RedisSettings> settings, ILogger<RedisCache> lo
             throw new ApplicationException($"Error deserializing cached value for key {key} to type {typeof(TValue).Name}: {ex.Message}{Environment.NewLine} {json}", ex);
         }
 
-        var value = await getValue();
-        await db.StringSetAsync(key, JsonSerializer.Serialize(value));
-
-        return value;
+        return default;
     }
 
-    public async Task Clear()
+    public async Task SetAsync<TValue>(string key, TValue value)
+        where TValue : class
     {
-        var db = _conn.GetDatabase();
-        foreach (var server in _conn.GetServers())
+        var db = _conn.Value.GetDatabase();
+
+        await db.StringSetAsync(key, JsonSerializer.Serialize(value));
+    }
+
+    public async Task ClearAsync()
+    {
+        var db = _conn.Value.GetDatabase();
+        foreach (var server in _conn.Value.GetServers())
         {
             await foreach (var key in server.KeysAsync())
             {
@@ -55,5 +58,10 @@ public class RedisCache(IOptions<RedisSettings> settings, ILogger<RedisCache> lo
                 await db.KeyDeleteAsync(key);
             }
         }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _conn.Value.DisposeAsync();
     }
 }

@@ -68,7 +68,7 @@ public abstract class EndToEndTests : PageTest
 
     public override async Task DisposeAsync()   
     {
-        await _fixture.ClearDown();
+        await _fixture.ClearDownAsync();
         await base.DisposeAsync();
     }
 }

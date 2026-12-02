@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using SAPSec.Core.UseCases;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -15,21 +16,45 @@ namespace SAPSec.Core.Caching;
 /// <typeparam name="TResponse">The response for the given request</typeparam>
 /// <param name="useCase">The underlying use case that is decorated</param>
 /// <param name="cache">The cache implementation</param>
-public class CachedUseCase<TRequest, TResponse>(IUseCase<TRequest, TResponse> useCase, ICache cache)
+public class CachedUseCase<TRequest, TResponse>(
+    IUseCase<TRequest, TResponse> useCase,
+    ICache cache,
+    ILogger<CachedUseCase<TRequest, TResponse>> logger)
     : IUseCase<TRequest, TResponse>
+    where TRequest : class
+    where TResponse : class
 {
     public async Task<TResponse> Execute(TRequest request)
     {
-        var key = JsonSerializer.Serialize(request);
-        var hash = Convert.ToHexString(SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(key)));
+        var seralizedRequest = JsonSerializer.Serialize(request);
+        var hash = Convert.ToHexString(SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(seralizedRequest)));
+        var key = $"UseCase::{useCase.GetType().Name}::{hash}";
 
-        var cachedResponse = await cache.TryGet($"UseCase::{useCase.GetType().Name}::{hash}", () => useCase.Execute(request));
-
-        if (cachedResponse is null)
+        try
         {
-            throw new ApplicationException($"Cached response for use case {useCase.GetType().FullName} was null");
+            var cachedResponse = await cache.GetAsync<TResponse?>(key);
+
+            if (cachedResponse is not null)
+            {
+                return cachedResponse;
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error on cache get: {Message}", ex.Message);
         }
 
-        return cachedResponse;
+        var response = await useCase.Execute(request);
+
+        try
+        {
+            await cache.SetAsync(key, response);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error on cache set: {Message}", ex.Message);
+        }
+
+        return response;
     }
 }

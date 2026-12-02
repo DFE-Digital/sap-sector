@@ -1,7 +1,6 @@
 using Deque.AxeCore.Playwright;
 using FluentAssertions;
 using SAPSec.Test.Accessibility.Setup;
-using SAPSec.Test.EndToEnd.Setup;
 using SAPSec.Web.Constants;
 using Xunit;
 

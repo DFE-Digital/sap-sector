@@ -15,12 +15,34 @@ public class NestedCache<TOuterCache, TInnerCache>(TOuterCache outerCache, TInne
     where TOuterCache : class, ICache
     where TInnerCache : class, ICache
 {
-    public Task<TValue> TryGet<TValue>(string key, Func<Task<TValue>> getValue)
-        => outerCache.TryGet(key, () => innerCache.TryGet(key, getValue));
-
-    public async Task Clear()
+    public async Task<TValue?> GetAsync<TValue>(string key)
+        where TValue : class
     {
-        await innerCache.Clear();
-        await outerCache.Clear();
+        var value = await outerCache.GetAsync<TValue>(key);
+        if (value is null)
+        {
+            value = await innerCache.GetAsync<TValue>(key);
+        }
+
+        return value;
+    }
+
+    public async Task SetAsync<TValue>(string key, TValue value)
+        where TValue : class
+    {
+        await outerCache.SetAsync(key, value);
+        await innerCache.SetAsync(key, value);
+    }
+
+    public async Task ClearAsync()
+    {
+        await innerCache.ClearAsync();
+        await outerCache.ClearAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await innerCache.DisposeAsync();
+        await outerCache.DisposeAsync();
     }
 }

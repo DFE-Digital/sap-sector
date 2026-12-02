@@ -29,15 +29,15 @@ public class EndToEndTestsFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        await ClearDown();
+        await ClearDownAsync();
         if (_factory != null)
         {
             await _factory.DisposeAsync();
         }
     }
 
-    public async Task ClearDown()
+    public async Task ClearDownAsync()
     {
-        await Cache.Clear();
+        await Cache.ClearAsync();
     }
 }

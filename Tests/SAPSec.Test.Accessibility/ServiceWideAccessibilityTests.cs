@@ -2,7 +2,6 @@
 using FluentAssertions;
 using SAPSec.Test.Accessibility.Setup;
 using SAPSec.Test.Common.Playwright;
-using SAPSec.Test.EndToEnd.Setup;
 using SAPSec.Web.Constants;
 using System.Text.RegularExpressions;
 using Xunit;

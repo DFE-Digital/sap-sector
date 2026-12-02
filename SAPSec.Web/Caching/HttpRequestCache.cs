@@ -13,28 +13,37 @@ namespace SAPSec.Web.Caching;
 /// <param name="contextAccessor">The HTTP context accessor</param>
 public class HttpRequestCache(IHttpContextAccessor contextAccessor) : ICache
 {
-    public async Task<TValue> TryGet<TValue>(string key, Func<Task<TValue>> getValue)
+    public Task<TValue?> GetAsync<TValue>(string key)
+        where TValue : class
+    {
+        var httpContext = contextAccessor.HttpContext;
+
+        // If HttpContext is null (e.g. on application startup) bypass cache altogether
+        if (httpContext is null || !httpContext.Items.TryGetValue(key, out var item))
+        {
+            return Task.FromResult((TValue?)null);
+        }
+
+        return Task.FromResult((TValue?)item);
+    }
+
+    public Task SetAsync<TValue>(string key, TValue value)
+        where TValue : class
     {
         var httpContext = contextAccessor.HttpContext;
 
         // If HttpContext is null (e.g. on application startup) bypass cache altogether
         if (httpContext is null)
         {
-            return await getValue();
+            return Task.CompletedTask;
         }
 
-        if (httpContext.Items.TryGetValue(key, out var item) && item is TValue cachedValue)
-        {
-            return cachedValue;
-        }
-
-        var value = await getValue();
         httpContext.Items[key] = value;
 
-        return value;
+        return Task.CompletedTask;
     }
 
-    public Task Clear()
+    public Task ClearAsync()
     {
         var httpContext = contextAccessor.HttpContext;
         if (httpContext is null)
@@ -45,5 +54,10 @@ public class HttpRequestCache(IHttpContextAccessor contextAccessor) : ICache
         httpContext.Items.Clear();
 
         return Task.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        return ValueTask.CompletedTask;
     }
 }
