@@ -6,27 +6,28 @@ using SAPSec.Web.Services;
 namespace SAPSec.Web.Controllers;
 
 /// <summary>
-/// Controller for redirecting users that have bookmarked legacy route design /school/{urn}.
+/// Controller for redirecting users that have bookmarked legacy route design /school/{urn}/{segment}.
 /// Single Responsibility: HTTP handling and view selection only.
 /// </summary>
-[Route("school/{urn}")]
+[Route("school/{urn}/{segment?}")]
 [Authorize]
 public class LegacySchoolRouteController(IRequestSchoolAccessor requestSchoolAccessor) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(string urn)
+    public async Task<IActionResult> Index(string urn, string? segment)
     {
-        //check what phase the urn is
         var schoolDetails = await requestSchoolAccessor.GetAsync(HttpContext, urn);
 
+        var segmentPath = segment is null ? string.Empty : $"/{Uri.EscapeDataString(segment)}";
+
         if (schoolDetails.IsAllThroughSchool())
-            return RedirectToAction("Index", "School", new { area = "AllThrough", urn });
+            return Redirect($"/school/all-through/{urn}{segmentPath}");
 
         if (schoolDetails.IsPrimarySchool())
-            return RedirectToAction("Index", "School", new { area = "Primary", urn });
+            return Redirect($"/school/primary/{urn}{segmentPath}");
 
         if (schoolDetails.IsSecondarySchool())
-            return RedirectToAction("Index", "School", new { area = "Secondary", urn });
+            return Redirect($"/school/secondary/{urn}{segmentPath}");
 
         return NotFound();
     }
