@@ -7,9 +7,15 @@ namespace SAPSec.Web.Controllers;
 
 /// <summary>
 /// Controller for redirecting users that have bookmarked legacy route design /school/{urn}/{segment}.
-/// Single Responsibility: HTTP handling and view selection only.
+/// Only specific segments are matched as not all the current segments existed when users bookmarked pages.
 /// </summary>
-[Route("school/{urn}/{segment?}")]
+[Route("school/{urn:regex(^[[0-9]]{{6}}$)}/{segment:regex(^(" + "ks4-core-subjects|" +
+                                                                "view-similar-schools|" +
+                                                                "ks4-headline-measures|" +
+                                                                "attendance|" +
+                                                                "what-is-a-similar-school|" +
+                                                                "school-details" +
+                                                                ")$)?}")]
 [Authorize]
 public class LegacySchoolRouteController(IRequestSchoolAccessor requestSchoolAccessor) : Controller
 {
