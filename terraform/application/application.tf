@@ -63,4 +63,6 @@ module "web_application" {
 
   send_traffic_to_maintenance_page = var.send_traffic_to_maintenance_page
   enable_gcp_wif                   = var.enable_dfe_analytics_federated_auth
+
+  basicauth_secret = var.enable_basicauth ? module.infrastructure_secrets.map["BASIC-AUTH"] : null
 }
