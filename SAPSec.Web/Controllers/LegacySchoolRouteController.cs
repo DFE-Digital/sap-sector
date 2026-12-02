@@ -6,12 +6,12 @@ using SAPSec.Web.Services;
 namespace SAPSec.Web.Controllers;
 
 /// <summary>
-/// Controller for redirecting users that have bookmarked earlier route design /school/{urn}.
+/// Controller for redirecting users that have bookmarked legacy route design /school/{urn}.
 /// Single Responsibility: HTTP handling and view selection only.
 /// </summary>
 [Route("school/{urn}")]
 [Authorize]
-public class RouteCheckController(IRequestSchoolAccessor requestSchoolAccessor) : Controller
+public class LegacySchoolRouteController(IRequestSchoolAccessor requestSchoolAccessor) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(string urn)
