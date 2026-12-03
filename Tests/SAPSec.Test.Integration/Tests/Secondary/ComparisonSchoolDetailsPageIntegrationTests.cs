@@ -250,4 +250,64 @@ public class ComparisonSchoolDetailsPageIntegrationTests(
         var summaryText = details.ChildElementShouldExist("summary .govuk-details__summary-text");
         summaryText.TrimmedTextContent().Should().Contain("View on a map");
     }
+
+    [Fact]
+    public async Task WhenComparatorSchoolHasPredecessor_DoesNotDisplayPredecessorBanner()
+    {
+        Fixture.EstablishmentRepository
+            .SetupEstablishments(
+                Build.Establishment("100001", "Current School", x => x.Open().Secondary()),
+                Build.Establishment("100002", "Comparator School", x => x.Open().Secondary()),
+                Build.Establishment("100003", "Previous School", x => x.Closed().Secondary()))
+            .SetupEstablishmentLinks(
+                Build.EstablishmentLink("100002", "100003", "Predecessor", "Previous School"));
+
+        Fixture.SimilarSchoolsSecondaryRepository.SetupGroups(
+            Build.SecondaryGroup("100001", ["100002"]));
+
+        var page = await Fixture.RequestPageAsync(
+            Routes.SecondarySchool("100001").Comparison("100002").SchoolDetails);
+
+        page.QuerySelector(".app-closed-school-banner").Should().BeNull();
+    }
+
+    [Fact]
+    public async Task WhenComparatorSchoolHasSuccessor_DisplaysSuccessorBanner()
+    {
+        Fixture.EstablishmentRepository
+            .SetupEstablishments(
+                Build.Establishment("100001", "Current School", x => x.Open().Secondary()),
+                Build.Establishment("100002", "Comparator School", x => x.Closed().Secondary()),
+                Build.Establishment("100003", "New School", x => x.Open().Secondary()))
+            .SetupEstablishmentLinks(
+                Build.EstablishmentLink("100002", "100003", "Successor", "New School"));
+
+        Fixture.SimilarSchoolsSecondaryRepository.SetupGroups(
+            Build.SecondaryGroup("100001", ["100002"]));
+
+        var page = await Fixture.RequestPageAsync(
+            Routes.SecondarySchool("100001").Comparison("100002").SchoolDetails);
+
+        var banner = page.ElementShouldExist(".app-closed-school-banner");
+        banner.TextContent.Should().Contain("This school is closed. It is now");
+        banner.ChildElementsShouldExist("a").Select(a => a.TextContent.Trim())
+            .Should().Equal("New School", "View data for New School");
+    }
+
+    [Fact]
+    public async Task WhenComparatorSchoolIsClosedWithoutSuccessor_DisplaysClosedSchoolBanner()
+    {
+        Fixture.EstablishmentRepository.SetupEstablishments(
+            Build.Establishment("100001", "Current School", x => x.Open().Secondary()),
+            Build.Establishment("100002", "Comparator School", x => x.Closed().Secondary()));
+
+        Fixture.SimilarSchoolsSecondaryRepository.SetupGroups(
+            Build.SecondaryGroup("100001", ["100002"]));
+
+        var page = await Fixture.RequestPageAsync(
+            Routes.SecondarySchool("100001").Comparison("100002").SchoolDetails);
+
+        var banner = page.ElementShouldExist(".app-closed-school-banner");
+        banner.TextContent.Trim().Should().Be("This school is closed.");
+    }
 }

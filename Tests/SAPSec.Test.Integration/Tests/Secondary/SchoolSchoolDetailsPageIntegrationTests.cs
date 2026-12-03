@@ -133,4 +133,22 @@ public class SchoolSchoolDetailsPageIntegrationTests(
             a => a.ShouldLinkTo("Get information about schools (opens in new tab)", "https://get-information-schools.service.gov.uk/Establishments/Establishment/Details/100001"),
             a => a.ShouldLinkTo("View your education data (opens in new tab)", "https://viewyourdata.education.gov.uk/")));
     }
+
+    [Fact]
+    public async Task WhenOwnSchoolHasPredecessor_DisplaysPredecessorBanner()
+    {
+        Fixture.EstablishmentRepository
+            .SetupEstablishments(
+                Build.Establishment("100001", "Test School", x => x.Open().Secondary()),
+                Build.Establishment("100002", "Previous School", x => x.Closed().Secondary()))
+            .SetupEstablishmentLinks(
+                Build.EstablishmentLink("100001", "100002", "Predecessor", "Previous School"));
+
+        var page = await Fixture.RequestPageAsync(Routes.SecondarySchool("100001").SchoolDetails, HttpStatusCode.OK);
+
+        var banner = page.ElementShouldExist(".app-closed-school-banner");
+        banner.TextContent.Should().Contain("This school was previously");
+        banner.ChildElementsShouldExist("a").Select(a => a.TextContent.Trim())
+            .Should().Equal("Previous School", "View data for Previous School");
+    }
 }

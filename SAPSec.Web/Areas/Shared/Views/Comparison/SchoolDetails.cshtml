@@ -54,12 +54,11 @@
 
 @{
     var comparatorSuccessors = Model.ComparatorSchoolDetails?.Successors ?? [];
-    var comparatorPredecessors = Model.ComparatorSchoolDetails?.Predecessors ?? [];
 }
 
-@if (Model.ComparatorSchoolDetails?.ShowClosedSchoolBanner == true || comparatorSuccessors.Any() || comparatorPredecessors.Any())
+@if (Model.ComparatorSchoolDetails?.ShowClosedSchoolBanner == true || comparatorSuccessors.Any())
 {
-    @await Component.InvokeAsync("ClosedSchoolBanner", new { variant = ClosedSchoolBannerVariant.Comparator, successors = comparatorSuccessors, predecessors = comparatorPredecessors })
+    @await Component.InvokeAsync("ClosedSchoolBanner", new { variant = ClosedSchoolBannerVariant.Comparator, successors = comparatorSuccessors })
 }
 
 <h2 class="govuk-heading-l">School details</h2>

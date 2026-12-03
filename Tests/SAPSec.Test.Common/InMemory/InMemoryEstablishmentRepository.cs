@@ -33,6 +33,7 @@ public class InMemoryEstablishmentRepository : IEstablishmentRepository
     public InMemoryEstablishmentRepository ClearDown()
     {
         _establishments = [];
+        _establishmentLinks = [];
 
         return this;
     }
