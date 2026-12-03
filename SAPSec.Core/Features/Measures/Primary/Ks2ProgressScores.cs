@@ -62,29 +62,35 @@ internal static class Ks2ProgressScores
     {
         var school = data?.EstablishmentPerformance;
         var subject = SelectedSubject(filters);
+        var characteristic = SelectedCharacteristic(filters);
+        var eligible = ProgressFields.EligiblePupils(characteristic);
 
-        var included = subject switch
-        {
-            _ when subject.EqualsCaseInsensitive(Ks2Progress.Filters.Subject.Values.Writing) => (
-                school?.WritingIncluded_Tot_Cohort_Est_Previous2_Num,
-                school?.WritingIncluded_Tot_Cohort_Est_Previous_Num,
-                school?.WritingIncluded_Tot_Cohort_Est_Current_Num),
-            _ when subject.EqualsCaseInsensitive(Ks2Progress.Filters.Subject.Values.Maths) => (
-                school?.MathsIncluded_Tot_Cohort_Est_Previous2_Num,
-                school?.MathsIncluded_Tot_Cohort_Est_Previous_Num,
-                school?.MathsIncluded_Tot_Cohort_Est_Current_Num),
-            _ => (
-                school?.ReadingIncluded_Tot_Cohort_Est_Previous2_Num,
-                school?.ReadingIncluded_Tot_Cohort_Est_Previous_Num,
-                school?.ReadingIncluded_Tot_Cohort_Est_Current_Num)
-        };
+        // The proportion of pupils included is only published for all pupils, so any other characteristic
+        // shows 'No available data'.
+        var included = !characteristic.EqualsCaseInsensitive(Ks2Progress.Filters.PupilCharacteristic.Values.AllPupils)
+            ? (null, null, null)
+            : subject switch
+            {
+                _ when subject.EqualsCaseInsensitive(Ks2Progress.Filters.Subject.Values.Writing) => (
+                    school?.WritingIncluded_Tot_Cohort_Est_Previous2_Num,
+                    school?.WritingIncluded_Tot_Cohort_Est_Previous_Num,
+                    school?.WritingIncluded_Tot_Cohort_Est_Current_Num),
+                _ when subject.EqualsCaseInsensitive(Ks2Progress.Filters.Subject.Values.Maths) => (
+                    school?.MathsIncluded_Tot_Cohort_Est_Previous2_Num,
+                    school?.MathsIncluded_Tot_Cohort_Est_Previous_Num,
+                    school?.MathsIncluded_Tot_Cohort_Est_Current_Num),
+                _ => (
+                    school?.ReadingIncluded_Tot_Cohort_Est_Previous2_Num,
+                    school?.ReadingIncluded_Tot_Cohort_Est_Previous_Num,
+                    school?.ReadingIncluded_Tot_Cohort_Est_Current_Num)
+            };
 
         return new SchoolPupilNumbers(
             urn,
             new PupilNumbersYears<int>(
-                ParseCount(school?.EligiblePupils_Tot_Cohort_Est_Previous2_Num),
-                ParseCount(school?.EligiblePupils_Tot_Cohort_Est_Previous_Num),
-                ParseCount(school?.EligiblePupils_Tot_Cohort_Est_Current_Num)),
+                ParseCount(eligible.Previous2(school)),
+                ParseCount(eligible.Previous(school)),
+                ParseCount(eligible.Current(school))),
             new PupilNumbersYears<decimal>(
                 MeasureHelper.ParseNullableDecimal(included.Item1),
                 MeasureHelper.ParseNullableDecimal(included.Item2),
@@ -167,8 +173,18 @@ internal static class Ks2ProgressScores
                 .SelectMany(subject => CharacteristicCodes.Keys.Select(characteristic => (subject, characteristic)))
                 .ToDictionary(x => x, x => Build(x.subject, x.characteristic));
 
+        private static readonly Dictionary<string, (Func<EstablishmentPerformance?, string?> Current, Func<EstablishmentPerformance?, string?> Previous, Func<EstablishmentPerformance?, string?> Previous2)> EligiblePupilsFields =
+            CharacteristicCodes.ToDictionary(
+                x => x.Key,
+                x => Years<EstablishmentPerformance>($"EligiblePupils_{x.Value}_Cohort_Est"),
+                StringComparer.OrdinalIgnoreCase);
+
         public static MeasureFieldSelector<Ks2PerformanceData> For(string subject, string characteristic) =>
             Selectors[(subject.ToLowerInvariant(), characteristic.ToLowerInvariant())];
+
+        /// <summary>The school's eligible pupils for a pupil characteristic (the same for every subject).</summary>
+        public static (Func<EstablishmentPerformance?, string?> Current, Func<EstablishmentPerformance?, string?> Previous, Func<EstablishmentPerformance?, string?> Previous2) EligiblePupils(string characteristic) =>
+            EligiblePupilsFields[characteristic];
 
         private static MeasureFieldSelector<Ks2PerformanceData> Build(string subject, string characteristic)
         {
@@ -210,7 +226,7 @@ internal static class Ks2ProgressScores
         private static Func<T?, string?> Field<T>(string name) where T : class
         {
             var property = typeof(T).GetProperty(name, BindingFlags.Public | BindingFlags.Instance)
-                ?? throw new InvalidOperationException($"{typeof(T).Name} has no progress score field '{name}'.");
+                ?? throw new InvalidOperationException($"{typeof(T).Name} has no field '{name}'.");
             var getter = property.GetGetMethod()!.CreateDelegate<Func<T, string?>>();
 
             return x => x is null ? null : getter(x);

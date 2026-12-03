@@ -617,6 +617,10 @@ public class EstablishmentPerformanceBuilder(string urn)
     public EstablishmentPerformanceBuilder WithEligiblePupils(string current, string prev = "", string prev2 = "") =>
         WithYears("EligiblePupils_Tot_Cohort_Est", current, prev, prev2);
 
+    /// <summary>Eligible pupils for a pupil characteristic code (Boy, Grl, Dis, NDi, EAL, NMo, HPA, MPA, LPA).</summary>
+    public EstablishmentPerformanceBuilder WithEligiblePupilsFor(string characteristic, string current, string prev = "", string prev2 = "") =>
+        WithYears($"EligiblePupils_{characteristic}_Cohort_Est", current, prev, prev2);
+
     /// <summary>Proportion of pupils included in the progress measure. <paramref name="subject"/> is Reading, Writing or Maths.</summary>
     public EstablishmentPerformanceBuilder WithProgressIncluded(string subject, string current, string prev = "", string prev2 = "") =>
         WithYears($"{subject}Included_Tot_Cohort_Est", current, prev, prev2);

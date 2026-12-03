@@ -302,6 +302,9 @@ public class EstablishmentPerformance
     public string EligiblePupils_NDi_Cohort_Est_Current_Num { get; set; } = string.Empty;
     public string EligiblePupils_EAL_Cohort_Est_Current_Num { get; set; } = string.Empty;
     public string EligiblePupils_NMo_Cohort_Est_Current_Num { get; set; } = string.Empty;
+    public string EligiblePupils_HPA_Cohort_Est_Current_Num { get; set; } = string.Empty;
+    public string EligiblePupils_MPA_Cohort_Est_Current_Num { get; set; } = string.Empty;
+    public string EligiblePupils_LPA_Cohort_Est_Current_Num { get; set; } = string.Empty;
     public string ReadingIncluded_Tot_Cohort_Est_Current_Num { get; set; } = string.Empty;
     public string WritingIncluded_Tot_Cohort_Est_Current_Num { get; set; } = string.Empty;
     public string MathsIncluded_Tot_Cohort_Est_Current_Num { get; set; } = string.Empty;
@@ -342,6 +345,9 @@ public class EstablishmentPerformance
     public string EligiblePupils_NDi_Cohort_Est_Previous_Num { get; set; } = string.Empty;
     public string EligiblePupils_EAL_Cohort_Est_Previous_Num { get; set; } = string.Empty;
     public string EligiblePupils_NMo_Cohort_Est_Previous_Num { get; set; } = string.Empty;
+    public string EligiblePupils_HPA_Cohort_Est_Previous_Num { get; set; } = string.Empty;
+    public string EligiblePupils_MPA_Cohort_Est_Previous_Num { get; set; } = string.Empty;
+    public string EligiblePupils_LPA_Cohort_Est_Previous_Num { get; set; } = string.Empty;
     public string ReadingIncluded_Tot_Cohort_Est_Previous_Num { get; set; } = string.Empty;
     public string WritingIncluded_Tot_Cohort_Est_Previous_Num { get; set; } = string.Empty;
     public string MathsIncluded_Tot_Cohort_Est_Previous_Num { get; set; } = string.Empty;

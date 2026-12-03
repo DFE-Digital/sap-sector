@@ -44,6 +44,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
                 .WithProgress("Reading", current: "z", prev: "z", prev2: "-1.84")
                 .WithProgress("Writing", current: "z", prev: "z", prev2: "2.06")
                 .WithEligiblePupils(current: "30", prev: "28", prev2: "58")
+                .WithEligiblePupilsFor("Boy", current: "14", prev: "15", prev2: "27")
                 .WithProgressIncluded("Reading", current: "", prev: "", prev2: "95%")
                 .WithProgressIncluded("Writing", current: "", prev: "", prev2: "88%")),
             Build.Ks2Performance.Establishment("100002", x => x
@@ -207,6 +208,31 @@ public class Ks2ProgressScoresPageIntegrationTests(
             ["School(s)", "Pupils", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "Eligible pupils at school", "58", "28", "30"],
             ["Proportion of pupils included in the measure", "88%", "No available data", "No available data"]);
+    }
+
+    [Fact]
+    public async Task SchoolPage_NumberOfPupils_FollowsThePupilCharacteristicWithNoProportion()
+    {
+        SetupPrimarySchoolWithSimilarSchools();
+
+        var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").KS2}?progress-subject=w&progress-characteristic=boy");
+
+        page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-number-of-pupils-table").ShouldHaveRows(
+            ["School(s)", "Pupils", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["Test School 1", "Eligible pupils at school", "27", "15", "14"],
+            ["Proportion of pupils included in the measure", "No available data", "No available data", "No available data"]);
+    }
+
+    [Fact]
+    public async Task ComparisonPage_NumberOfPupils_FollowsThePupilCharacteristicWithNoProportion()
+    {
+        SetupPrimarySchoolWithSimilarSchools();
+
+        var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").Comparison("100002").Ks2}?progress-characteristic=boy");
+
+        var text = page.ElementWithTestIdShouldExist("progress-table-number-of-pupils").TextContent;
+        text.Should().Contain("27").And.Contain("15").And.Contain("14");
+        text.Should().NotContain("95%");
     }
 
     [Fact]

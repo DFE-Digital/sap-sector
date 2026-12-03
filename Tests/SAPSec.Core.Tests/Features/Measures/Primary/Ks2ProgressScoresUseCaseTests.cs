@@ -34,6 +34,8 @@ public class Ks2ProgressScoresUseCaseTests
                 .WithProgress("Writing", current: "2.1")
                 .WithProgress("Maths", current: "SUPP")
                 .WithEligiblePupils(current: "30", prev: "28", prev2: "58")
+                .WithEligiblePupilsFor("Boy", current: "14", prev: "15", prev2: "27")
+                .WithEligiblePupilsFor("HPA", current: "9", prev: "8", prev2: "20")
                 .WithProgressIncluded("Reading", current: "", prev: "", prev2: "95%")
                 .WithProgressIncluded("Maths", current: "", prev: "", prev2: "93%")),
             Build.Ks2Performance.Establishment("100002", x => x
@@ -301,6 +303,51 @@ public class Ks2ProgressScoresUseCaseTests
         var current = response.ProgressPupilNumbers["100001"];
         current.ProportionIncluded.Should().Be(new PupilNumbersYears<decimal>(93m, null, null));
         current.EligiblePupils.Should().Be(new PupilNumbersYears<int>(58, 28, 30));
+    }
+
+    [Theory]
+    [InlineData("boy", 27, 15, 14)]
+    [InlineData("hpa", 20, 8, 9)]
+    public async Task School_ProgressPupilNumbers_EligiblePupilsFollowThePupilCharacteristic(string characteristic, int prev2, int prev, int current)
+    {
+        var response = await _school.Execute(new("100001", Filters("r", characteristic)));
+
+        response.ProgressPupilNumbers["100001"].EligiblePupils.Should().Be(new PupilNumbersYears<int>(prev2, prev, current));
+    }
+
+    [Theory]
+    [InlineData("boy")]
+    [InlineData("grl")]
+    [InlineData("dis")]
+    [InlineData("ndi")]
+    [InlineData("eal")]
+    [InlineData("nmo")]
+    [InlineData("hpa")]
+    [InlineData("mpa")]
+    [InlineData("lpa")]
+    public async Task School_ProgressPupilNumbers_ProportionIsOnlyForAllPupils(string characteristic)
+    {
+        var response = await _school.Execute(new("100001", Filters("r", characteristic)));
+
+        response.ProgressPupilNumbers["100001"].ProportionIncluded.Should().Be(new PupilNumbersYears<decimal>(null, null, null));
+    }
+
+    [Fact]
+    public async Task School_ProgressPupilNumbers_CharacteristicWithNoDataShowsNoEligiblePupils()
+    {
+        var response = await _school.Execute(new("100001", Filters("r", "grl")));
+
+        response.ProgressPupilNumbers["100001"].EligiblePupils.Should().Be(new PupilNumbersYears<int>(null, null, null));
+    }
+
+    [Fact]
+    public async Task Comparison_ProgressPupilNumbers_FollowThePupilCharacteristic()
+    {
+        var response = await _comparison.Execute(new("100001", "100002", Filters("m", "boy")));
+
+        response.CurrentSchoolProgressPupilNumbers.EligiblePupils.Should().Be(new PupilNumbersYears<int>(27, 15, 14));
+        response.CurrentSchoolProgressPupilNumbers.ProportionIncluded.Should().Be(new PupilNumbersYears<decimal>(null, null, null));
+        response.ComparatorSchoolProgressPupilNumbers.EligiblePupils.Current.Should().BeNull();
     }
 
     [Fact]
