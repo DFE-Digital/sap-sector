@@ -14,16 +14,15 @@ namespace SAPSec.Core.Features.Measures.Primary;
 /// </summary>
 internal static class Ks2ProgressScores
 {
-    // Same latest year as the other KS2 measures (2024 to 2025).
-    private const int Year = 2024;
+    // Same latest year as the other KS2 measures (2025 to 2026).
+    private const int Year = 2025;
 
     public static Measure ForSchool(
         SchoolMeasureData<Ks2PerformanceData> currentSchool,
         IEnumerable<SchoolMeasureData<Ks2PerformanceData>> similarSchools,
-        CaseInsensitiveDictionary<string> filters,
-        bool useEarliestYearAsLatest = false)
+        CaseInsensitiveDictionary<string> filters)
     {
-        var (availableFilters, fieldSelector) = ResolveFilters(filters, useEarliestYearAsLatest);
+        var (availableFilters, fieldSelector) = ResolveFilters(filters);
 
         return Measure.ForSchool(
             Ks2Progress.Key,
@@ -39,10 +38,9 @@ internal static class Ks2ProgressScores
     public static Measure ForSchoolComparison(
         SchoolMeasureData<Ks2PerformanceData> currentSchool,
         SchoolMeasureData<Ks2PerformanceData> similarSchool,
-        CaseInsensitiveDictionary<string> filters,
-        bool useEarliestYearAsLatest = false)
+        CaseInsensitiveDictionary<string> filters)
     {
-        var (availableFilters, fieldSelector) = ResolveFilters(filters, useEarliestYearAsLatest);
+        var (availableFilters, fieldSelector) = ResolveFilters(filters);
 
         return Measure.ForSchoolComparison(
             Ks2Progress.Key,
@@ -112,8 +110,7 @@ internal static class Ks2ProgressScores
             : Ks2Progress.Filters.PupilCharacteristic.Values.AllPupils;
 
     private static (IEnumerable<MeasureAvailableFilter> AvailableFilters, MeasureFieldSelector<Ks2PerformanceData> FieldSelector) ResolveFilters(
-        CaseInsensitiveDictionary<string> filters,
-        bool useEarliestYearAsLatest)
+        CaseInsensitiveDictionary<string> filters)
     {
         var subject = SelectedSubject(filters);
         var characteristic = SelectedCharacteristic(filters);
@@ -133,21 +130,7 @@ internal static class Ks2ProgressScores
                 .ToList())
         ];
 
-        var fieldSelector = ProgressFields.For(subject, characteristic);
-
-        // TESTING ONLY (see Flags.Ks2ProgressUseEarliestYearAsLatest): show the 2022 to 2023 scores as the
-        // latest year until 2025 to 2026 data is available. The other two years are unchanged.
-        if (useEarliestYearAsLatest)
-        {
-            fieldSelector = fieldSelector with
-            {
-                SchoolCurrent = fieldSelector.SchoolPrevious2,
-                LocalAuthorityCurrent = fieldSelector.LocalAuthorityPrevious2,
-                EnglandCurrent = fieldSelector.EnglandPrevious2
-            };
-        }
-
-        return (availableFilters, fieldSelector);
+        return (availableFilters, ProgressFields.For(subject, characteristic));
     }
 
     /// <summary>

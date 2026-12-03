@@ -150,7 +150,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "62%", "61%", "60%"],
             ["Schools in England average", "59%", "60%", "61%"]);
@@ -179,7 +179,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "62%", "61%", "60%"],
             ["Schools in England average", "59%", "60%", "61%"]);
@@ -298,7 +298,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchool],
             ["Schools in England average", .. england]);
@@ -367,7 +367,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "29%", "30%", "31%"],
             ["Comparator School", "22%", "21%", "20%"],
             ["Schools in England average", "19%", "20%", "21%"]);
@@ -396,7 +396,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "29%", "30%", "31%"],
             ["Comparator School", "22%", "21%", "20%"],
             ["Schools in England average", "19%", "20%", "21%"]);
@@ -515,7 +515,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchool],
             ["Schools in England average", .. england]);
@@ -584,7 +584,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("reading-score-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "99.4", "100.4", "101.4"],
             ["Comparator School", "101.2", "102.2", "103.2"],
             ["Schools in England average", "105.8", "106.6", "107.4"]);
@@ -613,7 +613,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("reading-score-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "99.4", "100.4", "101.4"],
             ["Comparator School", "101.2", "102.2", "103.2"],
             ["Schools in England average", "105.8", "106.6", "107.4"]);
@@ -736,7 +736,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("maths-score-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "100.4", "101.4", "102.4"],
             ["Comparator School", "102.2", "103.2", "104.2"],
             ["Schools in England average", "106.8", "107.6", "108.4"]);
@@ -765,7 +765,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("maths-score-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "100.4", "101.4", "102.4"],
             ["Comparator School", "102.2", "103.2", "104.2"],
             ["Schools in England average", "106.8", "107.6", "108.4"]);
@@ -891,7 +891,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-gps-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "60%", "61%", "62%"],
             ["Comparator School", "75%", "76%", "77%"],
             ["Schools in England average", "67%", "68%", "69%"]);
@@ -920,7 +920,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-gps-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "60%", "61%", "62%"],
             ["Comparator School", "75%", "76%", "77%"],
             ["Schools in England average", "67%", "68%", "69%"]);
@@ -1046,7 +1046,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-gps-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "16%", "17%", "18%"],
             ["Comparator School", "22%", "23%", "24%"],
             ["Schools in England average", "13%", "14%", "15%"]);
@@ -1075,7 +1075,7 @@ public class ComparisonKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-gps-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Current School", "16%", "17%", "18%"],
             ["Comparator School", "22%", "23%", "24%"],
             ["Schools in England average", "13%", "14%", "15%"]);

@@ -4754,8 +4754,8 @@ public class FindPrimarySimilarSchoolsUseCaseTests
         );
     }
 
-    private static FindPrimarySimilarSchoolsRequest ProgressRequest(string? sortBy = null, bool useEarliestYear = false) =>
-        new("100001", new Dictionary<string, IEnumerable<string>>(), sortBy ?? "", "", IncludeProgressScores: true, UseEarliestProgressYearAsLatest: useEarliestYear);
+    private static FindPrimarySimilarSchoolsRequest ProgressRequest(string? sortBy = null) =>
+        new("100001", new Dictionary<string, IEnumerable<string>>(), sortBy ?? "", "", IncludeProgressScores: true);
 
     [Fact]
     public async Task SortBy_WithProgressScores_ListsProgressOptionsFirstInOrder()
@@ -4854,22 +4854,6 @@ public class FindPrimarySimilarSchoolsUseCaseTests
         response.SortOptions.Where(o => o.Selected).Select(o => o.Key).Should().Equal("GpsHigher");
         response.AllResults.Should().AllSatisfy(r =>
             r.SortValue.Name.Should().Be("Achieved a higher standard in grammar, punctuation and spelling"));
-    }
-
-    [Fact]
-    public async Task SortBy_WithProgressScoresAndEarliestYearAsLatest_SortsOnEarliestYear()
-    {
-        SetupProgressSchools();
-
-        var response = await _sut.Execute(ProgressRequest(useEarliestYear: true));
-
-        response.AllResults.Select(r => (r.URN, r.SortValue.Value))
-            .Should().Equal(
-                ("100003", DataWithAvailability.Available("5.0")),
-                ("100004", DataWithAvailability.Available("0.1")),
-                ("100002", DataWithAvailability.Available("-4.0")),
-                ("100005", DataWithAvailability.NotAvailable<string>()),
-                ("100006", DataWithAvailability.NotAvailable<string>()));
     }
 
     [Theory]

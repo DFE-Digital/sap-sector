@@ -41,8 +41,7 @@ public class FindPrimarySimilarSchoolsUseCase(
         var sortBy = request.SortBy ?? string.Empty;
         var sorting = new PrimarySimilarSchoolsSorting(
             sortBy,
-            request.IncludeProgressScores,
-            request.UseEarliestProgressYearAsLatest);
+            request.IncludeProgressScores);
         var sorted = sorting.Sort(filtered);
 
         var allResults = sorted
@@ -76,8 +75,7 @@ public record FindPrimarySimilarSchoolsRequest(
     string? SortBy = null,
     string? Page = null,
     int ResultsPerPage = 10,
-    bool IncludeProgressScores = false,
-    bool UseEarliestProgressYearAsLatest = false);
+    bool IncludeProgressScores = false);
 
 public record FindPrimarySimilarSchoolsResponse(
     SchoolInfo.SchoolInfo CurrentSchool,

@@ -37,8 +37,7 @@ public class GetSchoolKs2PerformanceMeasuresUseCase(
             Ks2ProgressScores.ForSchool(
                 currentSchoolPerformance,
                 similarSchoolsPerformance,
-                filterBy,
-                request.UseEarliestProgressYearAsLatest),
+                filterBy),
             progressPupilNumbers,
             Ks2PerformanceMeasures.MeetingExpectedStandardRwm.ForSchool(
                 currentSchoolPerformance,
@@ -76,8 +75,7 @@ public class GetSchoolKs2PerformanceMeasuresUseCase(
 
 public record GetSchoolKs2PerformanceMeasuresRequest(
     string Urn,
-    IDictionary<string, string>? FilterBy = null,
-    bool UseEarliestProgressYearAsLatest = false);
+    IDictionary<string, string>? FilterBy = null);
 
 public record GetSchoolKs2PerformanceMeasuresResponse(
     SchoolInfo.SchoolInfo School,

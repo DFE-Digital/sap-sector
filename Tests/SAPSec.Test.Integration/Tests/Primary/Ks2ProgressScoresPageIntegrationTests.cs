@@ -25,7 +25,6 @@ public class Ks2ProgressScoresPageIntegrationTests(
         Fixture.FeatureFlagService.ClearOverrides(Flags.EnableKs2ProgressMeasures);
         Fixture.FeatureFlagService.ClearOverrides(Flags.EnableKs2ProgressNumberOfPupils);
         Fixture.FeatureFlagService.ClearOverrides(Flags.EnableAllThroughSchools);
-        Fixture.FeatureFlagService.ClearOverrides(Flags.Ks2ProgressUseEarliestYearAsLatest);
         return base.DisposeAsync();
     }
 
@@ -150,7 +149,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
         var page = await Fixture.RequestPageAsync(Routes.PrimarySchool("100001").KS2);
 
         page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "-1.8", "No available data", "No available data"],
             ["Similar schools average", "0.5", "No available data", "No available data"],
             ["Local authority schools average", "-0.5", "No available data", "No available data"],
@@ -186,7 +185,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
         }
 
         page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-number-of-pupils-table").ShouldHaveRows(
-            ["School(s)", "Pupils", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "Pupils", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "Eligible pupils at school", "58", "28", "30"],
             ["Proportion of pupils included in the measure", "95%", "No available data", "No available data"]);
 
@@ -205,7 +204,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
         var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").KS2}?progress-subject=w");
 
         page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-number-of-pupils-table").ShouldHaveRows(
-            ["School(s)", "Pupils", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "Pupils", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "Eligible pupils at school", "58", "28", "30"],
             ["Proportion of pupils included in the measure", "88%", "No available data", "No available data"]);
     }
@@ -248,43 +247,6 @@ public class Ks2ProgressScoresPageIntegrationTests(
         page.ElementWithTestIdShouldExist("progress-tabs").ChildTrimmedTextContent()
             .Should().Equal("Charts", "Table", "Top performers");
         page.Source.Text.Should().NotContain(NoProgressScoresMessage);
-    }
-
-    // ---------- Testing only: 2022 to 2023 scores shown as the latest year ----------
-
-    [Fact]
-    public async Task SchoolPage_UseEarliestYearAsLatest_ShowsThe2022To2023ScoresAsTheLatestYear()
-    {
-        Fixture.FeatureFlagService.Override(Flags.Ks2ProgressUseEarliestYearAsLatest, true);
-        SetupPrimarySchoolWithSimilarSchools();
-
-        var page = await Fixture.RequestPageAsync(Routes.PrimarySchool("100001").KS2);
-
-        // Year labels are unchanged; the latest-year column repeats the 2022 to 2023 scores.
-        page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
-            ["Test School 1", "-1.8", "No available data", "-1.8"],
-            ["Similar schools average", "0.5", "No available data", "0.5"],
-            ["Local authority schools average", "-0.5", "No available data", "-0.5"],
-            ["Schools in England average", "0.0", "No available data", "0.0"]);
-
-        page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-top-performers-table")
-            .QuerySelectorAll("tbody tr").Should().HaveCount(3);
-    }
-
-    [Fact]
-    public async Task ComparisonPage_UseEarliestYearAsLatest_ShowsThe2022To2023ScoresAsTheLatestYear()
-    {
-        Fixture.FeatureFlagService.Override(Flags.Ks2ProgressUseEarliestYearAsLatest, true);
-        SetupPrimarySchoolWithSimilarSchools();
-
-        var page = await Fixture.RequestPageAsync(Routes.PrimarySchool("100001").Comparison("100002").Ks2);
-
-        page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
-            ["Test School 1", "-1.8", "No available data", "-1.8"],
-            ["Test School 2", "3.0", "No available data", "3.0"],
-            ["Schools in England average", "0.0", "No available data", "0.0"]);
     }
 
     private void SetupPupilCharacteristicScores()
@@ -351,7 +313,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
         var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").KS2}?progress-subject=w&progress-characteristic=boy");
 
         page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "2.0", "No available data", "-1.3"],
             ["Similar schools average", "No available data", "No available data", "2.0"],
             ["Local authority schools average", "No available data", "No available data", "-0.4"],
@@ -374,7 +336,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
         var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").KS2}?progress-characteristic=nmo");
 
         page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "No available data", "No available data", "1.5"],
             ["Similar schools average", "No available data", "No available data", "2.5"],
             ["Local authority schools average", "No available data", "No available data", "No available data"],
@@ -394,7 +356,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
         page.ElementWithTestIdShouldExist<IHtmlSelectElement>("progress-characteristic-filter")
             .Options.Single(o => o.IsSelected).TrimmedTextContent().Should().Be("Girls");
         page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "No available data", "No available data", "4.0"],
             ["Test School 2", "No available data", "No available data", "-0.5"],
             ["Schools in England average", "No available data", "No available data", "0.1"]);
@@ -409,7 +371,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
         var page = await Fixture.RequestPageAsync($"{Routes.PrimarySchool("100001").Comparison("100002").Ks2}?progress-characteristic=nmo");
 
         page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "No available data", "No available data", "1.5"],
             ["Test School 2", "No available data", "No available data", "2.5"],
             ["Schools in England average", "No available data", "No available data", "No available data"]);
@@ -430,7 +392,7 @@ public class Ks2ProgressScoresPageIntegrationTests(
             .Should().Equal("Charts", "Table");
 
         page.ElementWithTestIdShouldExist<IHtmlTableElement>("progress-table-view-table").ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
             ["Test School 1", "-1.8", "No available data", "No available data"],
             ["Test School 2", "3.0", "No available data", "No available data"],
             ["Schools in England average", "0.0", "No available data", "No available data"]);

@@ -39,8 +39,7 @@ public class SimilarSchoolsController(
             filterBy,
             sortBy,
             page,
-            IncludeProgressScores: await featureFlagService.IsEnabledAsync(Flags.EnableKs2ProgressMeasures),
-            UseEarliestProgressYearAsLatest: await featureFlagService.IsEnabledAsync(Flags.Ks2ProgressUseEarliestYearAsLatest)));
+            IncludeProgressScores: await featureFlagService.IsEnabledAsync(Flags.EnableKs2ProgressMeasures)));
 
         if (!response.HasSimilarSchools)
         {

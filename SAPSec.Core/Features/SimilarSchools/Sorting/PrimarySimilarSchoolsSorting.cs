@@ -9,13 +9,9 @@ namespace SAPSec.Core.Features.SimilarSchools.Sorting;
 /// Adds the KS2 progress score options (behind the EnableKs2ProgressMeasures flag). They are listed first
 /// and 'Progress score in reading' becomes the default.
 /// </param>
-/// <param name="useEarliestProgressYearAsLatest">
-/// TESTING ONLY (see Flags.Ks2ProgressUseEarliestYearAsLatest): sort progress scores on the 2022 to 2023 figures.
-/// </param>
 internal class PrimarySimilarSchoolsSorting(
     string sortBy,
-    bool includeProgressScores = false,
-    bool useEarliestProgressYearAsLatest = false)
+    bool includeProgressScores = false)
 {
     private const string PercentFormat = "0\\%";
     private const int PercentDecimalPlaces = 0;
@@ -31,7 +27,7 @@ internal class PrimarySimilarSchoolsSorting(
         int DecimalPlaces);
 
     private IReadOnlyList<PrimarySortOption> Options => [
-        .. includeProgressScores ? ProgressOptions() : [],
+        .. includeProgressScores ? ProgressOptions : [],
         new("RwmExpected", "Meeting expected standard in reading, writing and maths", i => i?.RwmExpected_Tot_Cohort_Est_Current_Num, PercentFormat, PercentDecimalPlaces),
         new("RwmHigher", "Achieved a higher standard in reading, writing and maths", i => i?.RwmHigher_Tot_Cohort_Est_Current_Num, PercentFormat, PercentDecimalPlaces),
         new("ReadingScaledScore", "Average scaled score in reading", i => i?.ReadingScaledScore_Tot_Cohort_Est_Current_Num, ScoreFormat, ScoreDecimalPlaces),
@@ -40,17 +36,11 @@ internal class PrimarySimilarSchoolsSorting(
         new("GpsHigher", "Achieved a higher standard in grammar, punctuation and spelling", i => i?.GpsHigher_Tot_Cohort_Est_Current_Num, PercentFormat, PercentDecimalPlaces),
     ];
 
-    private IEnumerable<PrimarySortOption> ProgressOptions() => useEarliestProgressYearAsLatest
-        ? [
-            new("ReadingProgress", "Progress score in reading", i => i?.ReadingProgress_Tot_Cohort_Est_Previous2_Num, ScoreFormat, ScoreDecimalPlaces),
-            new("WritingProgress", "Progress score in writing", i => i?.WritingProgress_Tot_Cohort_Est_Previous2_Num, ScoreFormat, ScoreDecimalPlaces),
-            new("MathsProgress", "Progress score in maths", i => i?.MathsProgress_Tot_Cohort_Est_Previous2_Num, ScoreFormat, ScoreDecimalPlaces),
-        ]
-        : [
-            new("ReadingProgress", "Progress score in reading", i => i?.ReadingProgress_Tot_Cohort_Est_Current_Num, ScoreFormat, ScoreDecimalPlaces),
-            new("WritingProgress", "Progress score in writing", i => i?.WritingProgress_Tot_Cohort_Est_Current_Num, ScoreFormat, ScoreDecimalPlaces),
-            new("MathsProgress", "Progress score in maths", i => i?.MathsProgress_Tot_Cohort_Est_Current_Num, ScoreFormat, ScoreDecimalPlaces),
-        ];
+    private static readonly IReadOnlyList<PrimarySortOption> ProgressOptions = [
+        new("ReadingProgress", "Progress score in reading", i => i?.ReadingProgress_Tot_Cohort_Est_Current_Num, ScoreFormat, ScoreDecimalPlaces),
+        new("WritingProgress", "Progress score in writing", i => i?.WritingProgress_Tot_Cohort_Est_Current_Num, ScoreFormat, ScoreDecimalPlaces),
+        new("MathsProgress", "Progress score in maths", i => i?.MathsProgress_Tot_Cohort_Est_Current_Num, ScoreFormat, ScoreDecimalPlaces),
+    ];
 
     // The first option is the default when the sort key is missing or not recognised.
     private PrimarySortOption Selected(IReadOnlyList<PrimarySortOption> options) =>
