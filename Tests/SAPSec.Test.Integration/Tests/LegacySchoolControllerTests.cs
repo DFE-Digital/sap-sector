@@ -28,6 +28,7 @@ public class LegacySchoolRouteControllerTests(JsonRepositoryIntegrationTestFixtu
 
     [Theory]
     [InlineData("/school/10002")]
+    [InlineData("/school/999999")]
     [InlineData("/school/105574/invalid-route")]
     public async Task Legacy_Controller_Does_Not_Match_Invalid_Urls(string url)
     {

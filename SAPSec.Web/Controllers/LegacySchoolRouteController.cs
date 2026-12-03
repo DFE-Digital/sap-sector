@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SAPSec.Core.Exceptions;
 using SAPSec.Core.Features.SchoolDetails;
 using SAPSec.Web.Services;
 
@@ -22,7 +23,16 @@ public class LegacySchoolRouteController(IRequestSchoolAccessor requestSchoolAcc
     [HttpGet]
     public async Task<IActionResult> Index(string urn, string? segment)
     {
-        var schoolDetails = await requestSchoolAccessor.GetAsync(HttpContext, urn);
+        SchoolDetails schoolDetails;
+
+        try
+        {
+            schoolDetails = await requestSchoolAccessor.GetAsync(HttpContext, urn);
+        }
+        catch (NotFoundException)
+        {
+            return NotFound();
+        }
 
         var segmentPath = segment is null ? string.Empty : $"/{Uri.EscapeDataString(segment)}";
 
