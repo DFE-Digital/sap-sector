@@ -158,3 +158,9 @@ variable "deploy_managed_redis" {
   default     = false
   description = "Deploy Azure Managed Redis cache"
 }
+
+variable "enable_basicauth" {
+  type        = bool
+  default     = false
+  description = "Protect the web application with basic auth. Requires a BASIC-AUTH secret in the infrastructure key vault."
+}
