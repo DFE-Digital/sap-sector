@@ -278,7 +278,7 @@ public class ComparisonKs2PerformanceMeasuresPageEndToEndTests(EndToEndTestsFixt
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = panel.Locator("[data-content-toggle-name=\"2024 to 2025\"]");
+        var currentYearPanel = panel.Locator("[data-content-toggle-name=\"2025 to 2026\"]");
         var yearByYearPanel = panel.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -290,7 +290,7 @@ public class ComparisonKs2PerformanceMeasuresPageEndToEndTests(EndToEndTestsFixt
 
         await Expect(currentYearPanel).ToBeHiddenAsync();
         await Expect(yearByYearPanel).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2024 to 2025 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2025 to 2026 bar graph");
 
         await toggleButton.ClickAsync();
 
