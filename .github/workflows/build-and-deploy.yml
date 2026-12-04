@@ -476,6 +476,7 @@ jobs:
               -n "${AKS_NAMESPACE}" \
               -t 28800 \
               -x \
+              -q \
               -i "${BACKUP_FILE}" -c \
               "${APP_NAME}" -- psql -v ON_ERROR_STOP=1 -X 2>&1 | tee "$log_file"
             exit_code=${PIPESTATUS[0]}
