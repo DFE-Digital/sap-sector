@@ -3,7 +3,6 @@ using Deque.AxeCore.Playwright;
 using FluentAssertions;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit;
-using SAPSec.Test.EndToEnd.Setup;
 
 namespace SAPSec.Test.Accessibility.Setup;
 
@@ -42,6 +41,12 @@ public abstract class AccessibilityTests : PageTest
 
         Page.SetDefaultTimeout((float)TimeSpan.FromSeconds(10).TotalMilliseconds);
         Page.SetDefaultNavigationTimeout((float)TimeSpan.FromSeconds(30).TotalMilliseconds);
+    }
+
+    public override async Task DisposeAsync()
+    {
+        await Fixture.ClearDownAsync();
+        await base.DisposeAsync();
     }
 
     protected async Task NavigateTo(string path)
