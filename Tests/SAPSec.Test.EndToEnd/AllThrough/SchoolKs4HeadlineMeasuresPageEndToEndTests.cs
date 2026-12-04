@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.Playwright;
 using SAPSec.Test.Common.FluentAssertions;
 using SAPSec.Test.Common.Playwright;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.EndToEnd.Setup;
 using SAPSec.Web.Constants;
 using System.Text.RegularExpressions;
@@ -13,6 +14,9 @@ namespace SAPSec.Test.EndToEnd.AllThrough;
 public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fixture)
     : EndToEndTests(fixture)
 {
+    private static readonly AcademicYearRange Years = SeededAcademicYears.Ks4;
+    private static readonly AcademicYearRange DestinationYears = SeededAcademicYears.Ks4Destinations;
+
     private const string UrlPattern = @"\d{6}";
     private const string Attainment8HeaderText = "Attainment 8";
     private const string EnglishMathsHeaderText = "Grade achieved in English and maths GCSEs";
@@ -35,7 +39,7 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
     [Fact]
     public async Task Attainment8_ToggleBetweenYearByYearAndCurrentYearView()
     {
-        await AssertCanToggleBetweenYearByYearAndCurrentYearView(Attainment8HeaderText, "2025 to 2026");
+        await AssertCanToggleBetweenYearByYearAndCurrentYearView(Attainment8HeaderText, Years.Current);
     }
 
     [Fact]
@@ -47,7 +51,7 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        foreach (var heading in new[] { "2023 to 2024", "2024 to 2025", "2025 to 2026" })
+        foreach (var heading in new[] { Years.Previous2, Years.Previous, Years.Current })
         {
             var values = await table.GetTableColumnAsync(heading);
             await Expect(values).ToHaveCountAsync(4);
@@ -59,7 +63,7 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
     [Fact]
     public async Task EnglishMaths_ToggleBetweenYearByYearAndCurrentYearView()
     {
-        await AssertCanToggleBetweenYearByYearAndCurrentYearView(EnglishMathsHeaderText, "2025 to 2026");
+        await AssertCanToggleBetweenYearByYearAndCurrentYearView(EnglishMathsHeaderText, Years.Current);
     }
 
     [Fact]
@@ -71,13 +75,13 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var previous2 = await table.GetTableColumnAsync("2023 to 2024");
+        var previous2 = await table.GetTableColumnAsync(Years.Previous2);
         await Expect(previous2).ToBePercentageValuesHavingCount(4);
 
-        var previous = await table.GetTableColumnAsync("2024 to 2025");
+        var previous = await table.GetTableColumnAsync(Years.Previous);
         await Expect(previous).ToBePercentageValuesHavingCount(4);
 
-        var current = await table.GetTableColumnAsync("2025 to 2026");
+        var current = await table.GetTableColumnAsync(Years.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 
@@ -108,7 +112,7 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
     [Fact]
     public async Task Destinations_ToggleBetweenYearByYearAndCurrentYearView()
     {
-        await AssertCanToggleBetweenYearByYearAndCurrentYearView(DestinationsHeaderText, "2023 to 2024");
+        await AssertCanToggleBetweenYearByYearAndCurrentYearView(DestinationsHeaderText, DestinationYears.Current);
     }
 
     [Fact]
@@ -121,8 +125,8 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
         await Expect(table).ToBeVisibleAsync();
 
         // Destinations data is only published for the current year in the source data -
-        // 2021 to 2022 and 2022 to 2023 (Previous/Previous2) are genuinely unavailable.
-        var current = await table.GetTableColumnAsync("2023 to 2024");
+        // The Previous and Previous2 destinations years are genuinely unavailable.
+        var current = await table.GetTableColumnAsync(DestinationYears.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 
@@ -160,7 +164,7 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToHaveCountAsync(3);
         (await values.AllTrimmedTextContentsAsync()).Should().AllSatisfy(v => decimal.TryParse(v, out _).Should().BeTrue());
 
@@ -193,7 +197,7 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");
@@ -225,7 +229,7 @@ public class SchoolKs4HeadlineMeasuresPageEndToEndTests(EndToEndTestsFixture fix
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2023 to 2024");
+        var values = await table.GetTableColumnAsync(DestinationYears.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");

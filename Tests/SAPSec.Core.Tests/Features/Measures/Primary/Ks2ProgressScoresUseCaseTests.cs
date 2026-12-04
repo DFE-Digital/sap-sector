@@ -2,6 +2,7 @@ using SAPSec.Core.Features.Measures;
 using SAPSec.Core.Features.Measures.Primary;
 using SAPSec.Test.Common.Builders;
 using SAPSec.Test.Common.InMemory;
+using SAPSec.Test.Common.TestData;
 using static SAPSec.Core.Features.Measures.Measures.Primary;
 
 namespace SAPSec.Core.Tests.Features.Measures.Primary;
@@ -213,7 +214,7 @@ public class Ks2ProgressScoresUseCaseTests
         response.ProgressScores.Key.Should().Be("progress");
         response.ProgressScores.Name.Should().Be("Progress scores in reading, writing and maths");
         response.ProgressScores.DataType.Should().Be(MeasureDataType.ProgressScore);
-        response.ProgressScores.Year.Should().Be(2025);
+        response.ProgressScores.Year.Should().Be(SeededAcademicYears.Ks2.LatestYear);
     }
 
     [Fact]
