@@ -30,34 +30,10 @@ public class CustomEventService(IHttpContextAccessor httpContextAccessor, IEvent
                 throw new ArgumentException($"Unknown event type: {eventData.EventType}");
         }
 
-        SetPageLocation(customEvent);
-
         await eventSender.SendEventAsync(customEvent);
 
         // Ignore the web request event for this custom event to avoid creating a duplicate entry in Big Query
         httpContextAccessor?.HttpContext?.IgnoreWebRequestEvent();
-    }
-
-    private void SetPageLocation(Event customEvent)
-    {
-        var request = httpContextAccessor?.HttpContext?.Request;
-        if (request is null) return;
-
-        var referer = request.Headers.Referer.ToString();
-        if (!string.IsNullOrEmpty(referer))
-        {
-            customEvent.RequestReferer = referer;
-            if (Uri.TryCreate(referer, UriKind.Absolute, out var uri))
-            {
-                customEvent.RequestPath = uri.AbsolutePath;
-            }
-        }
-
-        var userAgent = request.Headers.UserAgent.ToString();
-        if (!string.IsNullOrEmpty(userAgent))
-        {
-            customEvent.RequestUserAgent = userAgent;
-        }
     }
 
     public async Task IgnoreWebRequestEvent()

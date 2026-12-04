@@ -61,7 +61,7 @@ In the `CustomEventController`, the event data is checked to determine the type 
 
 ## Custom event data model
 
-Custom events store their interaction data as named `DATA` key/value pairs with fixed keys per event type. A value is never used as a key. The page the user was on is recorded in `request_referer` (and `request_path`), taken from the `Referer` header of the `/custom-event-tracking` request.
+Custom events store their interaction data as named `DATA` key/value pairs with fixed keys per event type. A value is never used as a key. The page the user was on is recorded in `request_referer`, which Dfe.Analytics fills in automatically. For custom events, `request_path` is `/custom-event-tracking` and should not be used to identify the page.
 
 | event_type | DATA keys |
 | --- | --- |
