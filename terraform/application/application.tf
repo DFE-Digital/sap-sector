@@ -32,7 +32,17 @@ module "application_configuration" {
   config_variables = merge({
     ENVIRONMENT_NAME = var.environment
     PGSSLMODE        = local.postgres_ssl_mode
-  }, local.federated_auth_configmap)
+  }, local.federated_auth_configmap, contains(["test", "review"], var.config) ? {
+    Database__MaxPoolSize = tostring(var.load_testing_database_max_pool_size)
+  } : {}, contains(["test", "preapproval"], var.config) && var.load_testing_bypass_authentication ? {
+    Database__ConnectionTimeoutSeconds = "60"
+    LoadTesting__BypassAuthentication  = "true"
+  } : {}, var.config == "preapproval" ? {
+    ASPNETCORE_ENVIRONMENT = var.load_testing_bypass_authentication ? "Preapproval" : "Production"
+  } : {}, var.config == "preapproval" && var.load_testing_bypass_authentication ? {
+    # Authorization still resolves the DfE Sign-in API client during health checks.
+    DsiConfiguration__ApiUri = "https://api.signin.education.gov.uk"
+  } : {})
   secret_variables = merge({
     DATABASE_URL                                = module.postgres.url
     ConnectionStrings__PostgresConnectionString = module.postgres.dotnet_connection_string
