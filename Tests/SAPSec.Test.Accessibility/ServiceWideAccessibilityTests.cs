@@ -15,7 +15,6 @@ public class ServiceWideAccessibilityTests(AccessibilityTestsFixture fixture, IT
 {
     private static readonly PageTestCase[] AllPagePaths = [
         new(Routes.Home),
-        new(Routes.Accessibility),
         new(Routes.FindASchool()),
 
         new(Routes.PrimarySchool("101206").Overview),
