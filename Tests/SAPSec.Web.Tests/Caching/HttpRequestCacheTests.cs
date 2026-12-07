@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Moq;
 using SAPSec.Core.Caching;
 using SAPSec.Core.Features.Availability;
@@ -8,11 +9,12 @@ using SAPSec.Core.Features.SchoolDetails.School;
 using SAPSec.Core.UseCases;
 using SAPSec.Web.Caching;
 
-namespace SAPSec.Web.Tests.Caching;
+namespace SAPSec.Web.Tests.Deprecated.Caching;
 
 public class HttpRequestCacheTests
 {
     private readonly Mock<IUseCase<GetSchoolDetailsRequest, GetSchoolDetailsResponse>> _schoolDetailsUseCaseMock = new();
+    private readonly Mock<ILogger<CachedUseCase<GetSchoolDetailsRequest, GetSchoolDetailsResponse>>> _loggerMock = new();
     private readonly Mock<IHttpContextAccessor> _httpContextAccessorMock = new();
 
     [Fact]
@@ -22,11 +24,11 @@ public class HttpRequestCacheTests
         _schoolDetailsUseCaseMock
             .Setup(x => x.Execute(It.Is<GetSchoolDetailsRequest>(r => r.Urn == "123456")))
             .ReturnsAsync(new GetSchoolDetailsResponse(school));
-        
+
         _httpContextAccessorMock.Setup(x => x.HttpContext).Returns((HttpContext)null!);
         var cache = new HttpRequestCache(_httpContextAccessorMock.Object);
 
-        var sut = new CachedUseCase<GetSchoolDetailsRequest, GetSchoolDetailsResponse>(_schoolDetailsUseCaseMock.Object, cache);
+        var sut = new CachedUseCase<GetSchoolDetailsRequest, GetSchoolDetailsResponse>(_schoolDetailsUseCaseMock.Object, cache, _loggerMock.Object);
 
         var first = await sut.Execute(new GetSchoolDetailsRequest("123456"));
         var second = await sut.Execute(new GetSchoolDetailsRequest("123456"));
@@ -47,7 +49,7 @@ public class HttpRequestCacheTests
 
         _httpContextAccessorMock.Setup(x => x.HttpContext).Returns(httpContext);
         var cache = new HttpRequestCache(_httpContextAccessorMock.Object);
-        var sut = new CachedUseCase<GetSchoolDetailsRequest, GetSchoolDetailsResponse>(_schoolDetailsUseCaseMock.Object, cache);
+        var sut = new CachedUseCase<GetSchoolDetailsRequest, GetSchoolDetailsResponse>(_schoolDetailsUseCaseMock.Object, cache, _loggerMock.Object);
 
         var first = await sut.Execute(new GetSchoolDetailsRequest("123456"));
         var second = await sut.Execute(new GetSchoolDetailsRequest("123456"));
@@ -73,7 +75,7 @@ public class HttpRequestCacheTests
 
         _httpContextAccessorMock.Setup(x => x.HttpContext).Returns(httpContext);
         var cache = new HttpRequestCache(_httpContextAccessorMock.Object);
-        var sut = new CachedUseCase<GetSchoolDetailsRequest, GetSchoolDetailsResponse>(_schoolDetailsUseCaseMock.Object, cache);
+        var sut = new CachedUseCase<GetSchoolDetailsRequest, GetSchoolDetailsResponse>(_schoolDetailsUseCaseMock.Object, cache, _loggerMock.Object);
 
         var first = await sut.Execute(new GetSchoolDetailsRequest("123456"));
         var second = await sut.Execute(new GetSchoolDetailsRequest("654321"));
