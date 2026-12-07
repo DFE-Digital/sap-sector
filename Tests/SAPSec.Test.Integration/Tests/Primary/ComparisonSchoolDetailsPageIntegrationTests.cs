@@ -258,4 +258,27 @@ public class ComparisonSchoolDetailsPageIntegrationTests(
         var summaryText = details.ChildElementShouldExist("summary .govuk-details__summary-text");
         summaryText.TrimmedTextContent().Should().Contain("View on a map");
     }
+
+    [Fact]
+    public async Task SchoolDetails_MapKey_LabelsEachPinWithItsSchool()
+    {
+        Fixture.EstablishmentRepository.SetupEstablishments(
+            Build.Establishment("100001", "Current School", x => x
+                .Open().Primary()),
+            Build.Establishment("100002", "Comparator School", x => x
+                .Open().Primary()));
+
+        Fixture.SimilarSchoolsPrimaryRepository.SetupGroups(
+            Build.PrimaryGroup("100001", ["100002"]));
+
+        var page = await Fixture.RequestPageAsync(
+            Routes.PrimarySchool("100001").Comparison("100002").SchoolDetails);
+
+        var details = page.ElementShouldExist("details#comparison-map-details");
+
+        details.ChildElementShouldExist(".school-legend-item:has(img[src='/assets/images/marker-school.svg'])")
+            .TrimmedTextContent().Should().Be("Comparator School");
+        details.ChildElementShouldExist(".school-legend-item:has(img[src='/assets/images/marker-school-pink.svg'])")
+            .TrimmedTextContent().Should().Be("Current School");
+    }
 }
