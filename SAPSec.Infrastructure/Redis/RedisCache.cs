@@ -52,11 +52,7 @@ public class RedisCache(IOptions<RedisSettings> settings, ILogger<RedisCache> lo
         var db = _conn.Value.GetDatabase();
         foreach (var server in _conn.Value.GetServers())
         {
-            await foreach (var key in server.KeysAsync())
-            {
-                logger.LogInformation("Deleting key {Key}", key);
-                await db.KeyDeleteAsync(key);
-            }
+            await server.FlushAllDatabasesAsync();
         }
     }
 

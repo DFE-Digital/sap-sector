@@ -16,7 +16,6 @@ public class CachedUseCaseTests
 
         TestRequest request = new(123);
 
-        useCase.Calls.Should().BeEmpty();
         var response = await sut.Execute(request);
 
         response.Should().Be(new TestResponse(123));
@@ -36,7 +35,6 @@ public class CachedUseCaseTests
 
         var request = new TestRequest(123);
 
-        useCase.Calls.Should().BeEmpty();
         var response1 = await sut.Execute(request);
         var response2 = await sut.Execute(request);
         var response3 = await sut.Execute(request);
@@ -58,12 +56,11 @@ public class CachedUseCaseTests
         var logger = new TestLogger();
         var sut = new CachedUseCase<TestRequest, TestResponse>(useCase, cache, logger);
 
-        useCase.Calls.Should().BeEmpty();
         var response1 = await sut.Execute(new(123));
         var response2 = await sut.Execute(new(456));
         var response3 = await sut.Execute(new(789));
 
-        useCase.Calls.Should().BeEquivalentTo([new TestRequest(123), new TestRequest(456), new TestRequest(79)]);
+        useCase.Calls.Should().BeEquivalentTo([new TestRequest(123), new TestRequest(456), new TestRequest(789)]);
 
         response1.Should().Be(new TestResponse(123));
         response2.Should().Be(new TestResponse(456));
@@ -71,7 +68,7 @@ public class CachedUseCaseTests
         cache.Store.Should().SatisfyRespectively(
             kvp => kvp.Value.Should().BeAssignableTo<TestResponse>().Which.Number.Should().Be(123),
             kvp => kvp.Value.Should().BeAssignableTo<TestResponse>().Which.Number.Should().Be(456),
-            kvp => kvp.Value.Should().BeAssignableTo<TestResponse>().Which.Number.Should().Be(798));
+            kvp => kvp.Value.Should().BeAssignableTo<TestResponse>().Which.Number.Should().Be(789));
         logger.Messages.Should().BeEmpty();
     }
 
@@ -83,7 +80,6 @@ public class CachedUseCaseTests
         var logger = new TestLogger();
         var sut = new CachedUseCase<TestRequest, TestResponse>(useCase, cache, logger);
 
-        useCase.Calls.Should().BeEmpty();
         await sut.Execute(new(123));
         await sut.Execute(new(456));
         await sut.Execute(new(789));
@@ -94,7 +90,7 @@ public class CachedUseCaseTests
     }
 
     [Fact]
-    public async Task WhenErrorOnCacheGet_LogsErrorAndContinuesToUseCase()
+    public async Task Execute_WhenErrorOnCacheGet_LogsErrorAndContinuesToUseCase()
     {
         var useCase = new TestUseCase();
         var cache = new TestCache(errorOnGet: true);
@@ -103,15 +99,15 @@ public class CachedUseCaseTests
 
         TestRequest request = new(123);
 
-        useCase.Calls.Should().BeEmpty();
         var response = await sut.Execute(request);
 
+        response.Should().Be(new TestResponse(123));
         useCase.Calls.Should().BeEquivalentTo([request]);
         logger.Messages.Should().Satisfy(m => m.Contains("GET ERROR"));
     }
 
     [Fact]
-    public async Task WhenErrorOnCacheSet_LogsErrorAndContinuesToUseCase()
+    public async Task Execute_WhenErrorOnCacheSet_LogsErrorAndContinuesToUseCase()
     {
         var useCase = new TestUseCase();
         var cache = new TestCache(errorOnSet: true);
@@ -120,11 +116,31 @@ public class CachedUseCaseTests
 
         TestRequest request = new(123);
 
-        useCase.Calls.Should().BeEmpty();
         var response = await sut.Execute(request);
 
+        response.Should().Be(new TestResponse(123));
         useCase.Calls.Should().BeEquivalentTo([request]);
         logger.Messages.Should().Satisfy(m => m.Contains("SET ERROR"));
+    }
+
+    [Fact]
+    public async Task Execute_WhenCacheContainsInvalidValue_IgnoresErrorAndContinuesToUseCase()
+    {
+        var useCase = new TestUseCase();
+        var cache = new TestCache();
+        var logger = new TestLogger();
+
+        var sut = new CachedUseCase<TestRequest, TestResponse>(useCase, cache, logger);
+        TestRequest request = new(123);
+
+        var key = new CachedUseCaseRequestKeyGenerator<TestRequest, TestResponse>(useCase)
+            .GenerateRequestKey(request);
+        await cache.SetAsync(key, new InvalidResponse("XYZ"));
+
+        var response = await sut.Execute(request);
+
+        response.Should().Be(new TestResponse(123));
+        useCase.Calls.Should().BeEquivalentTo([request]);
     }
 
     private class TestUseCase : IUseCase<TestRequest, TestResponse>
@@ -141,6 +157,7 @@ public class CachedUseCaseTests
 
     private record TestRequest(int Number);
     private record TestResponse(int Number);
+    private record InvalidResponse(string SomeOtherField);
 
     private class TestCache(bool errorOnGet = false, bool errorOnSet = false) : ICache
     {

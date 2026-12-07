@@ -24,15 +24,15 @@ public class CachedUseCase<TRequest, TResponse>(
     where TRequest : class
     where TResponse : class
 {
+    private CachedUseCaseRequestKeyGenerator<TRequest, TResponse> _keyGenerator = new(useCase);
+
     public async Task<TResponse> Execute(TRequest request)
     {
-        var seralizedRequest = JsonSerializer.Serialize(request);
-        var hash = Convert.ToHexString(SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(seralizedRequest)));
-        var key = $"UseCase::{useCase.GetType().Name}::{hash}";
+        var key = _keyGenerator.GenerateRequestKey(request);
 
         try
         {
-            var cachedResponse = await cache.GetAsync<TResponse?>(key);
+            var cachedResponse = await cache.GetAsync<TResponse>(key);
 
             if (cachedResponse is not null)
             {
@@ -56,5 +56,18 @@ public class CachedUseCase<TRequest, TResponse>(
         }
 
         return response;
+    }
+}
+
+public class CachedUseCaseRequestKeyGenerator<TRequest, TResponse>(
+    IUseCase<TRequest, TResponse> useCase)
+{
+    public string GenerateRequestKey(TRequest request)
+    {
+        var seralizedRequest = JsonSerializer.Serialize(request);
+        var hash = Convert.ToHexString(SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(seralizedRequest)));
+        var key = $"UseCase::{useCase.GetType().Name}::{hash}";
+
+        return key;
     }
 }
