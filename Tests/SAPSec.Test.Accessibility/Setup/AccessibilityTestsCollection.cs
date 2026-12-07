@@ -1,5 +1,4 @@
-﻿using SAPSec.Test.EndToEnd.Setup;
-using Xunit;
+﻿using Xunit;
 
 namespace SAPSec.Test.Accessibility.Setup;
 

@@ -1,9 +1,9 @@
-﻿using SAPSec.Test.Accessibility.Setup;
-using Microsoft.Extensions.DependencyInjection;
-using SAPSec.Test.Common.Authentication;
+﻿using Microsoft.Extensions.DependencyInjection;
+using SAPSec.Core.Caching;
+using SAPSec.Web.Authentication;
 using Xunit;
 
-namespace SAPSec.Test.EndToEnd.Setup;
+namespace SAPSec.Test.Accessibility.Setup;
 
 public class AccessibilityTestsFixture : IAsyncLifetime
 {
@@ -13,6 +13,8 @@ public class AccessibilityTestsFixture : IAsyncLifetime
 
     public TestUserOrganisation TestUser =>
         _factory!.BrowserHostServices.GetRequiredService<TestUserOrganisation>();
+
+    public ICache Cache => _factory!.Services.GetRequiredService<ICache>();
 
     public Task InitializeAsync()
     {
@@ -27,9 +29,15 @@ public class AccessibilityTestsFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
+        await ClearDownAsync();
         if (_factory != null)
         {
             await _factory.DisposeAsync();
         }
+    }
+
+    public async Task ClearDownAsync()
+    {
+        await Cache.ClearAsync();
     }
 }
