@@ -89,7 +89,7 @@ public class FindASchoolHandlerTests
         var handler = new FindASchoolHandler(
             userService,
             new FixedFeatureFlagService(enabled: !_restrictionsEnabled),
-            new DfeUserIdentifier(userService, Options.Create(new DfeUserOptions { EmailDomains = [TestUserOrganisation.DfeEmailDomain] })));
+            new DfeUserIdentifier(userService, Microsoft.Extensions.Logging.Abstractions.NullLogger<DfeUserIdentifier>.Instance));
 
         await handler.HandleAsync(context);
 

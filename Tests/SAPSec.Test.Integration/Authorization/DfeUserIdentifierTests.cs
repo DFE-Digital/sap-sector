@@ -1,5 +1,5 @@
 using FluentAssertions;
-using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging.Abstractions;
 using SAPSec.Core.Authentication;
 using SAPSec.Test.Common.Authentication;
 using SAPSec.Web.Authorization;
@@ -9,70 +9,65 @@ namespace SAPSec.Test.Integration.Authorization;
 
 public class DfeUserIdentifierTests
 {
-    private static readonly string[] DfeEmailDomains = ["education.gov.uk"];
-
     [Theory]
-    [InlineData("jane.smith@education.gov.uk")]
-    [InlineData("Jane.Smith@EDUCATION.GOV.UK")]
-    [InlineData(" jane.smith@education.gov.uk ")]
-    public async Task UserWithDfeEmail_IsDfeUser(string email)
+    [InlineData("Department for Education")]
+    [InlineData("DEPARTMENT FOR EDUCATION")]
+    [InlineData("The Department for Education (DfE)")]
+    [InlineData("Some Prefix - department for education - Some Suffix")]
+    public async Task OrganisationWithDfeName_IsDfeUser(string name)
     {
-        (await IsDfeUserAsync(email, DfeEmailDomains)).Should().BeTrue();
+        (await IsDfeUserAsync(name)).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task DfeName_WhenSignedInAsAnyCategory_IsStillDfeUser()
+    {
+        (await IsDfeUserAsync("Department for Education", OrganisationCategoryIds.Establishment)).Should().BeTrue();
     }
 
     [Theory]
-    [InlineData("jane.smith@school.org.uk")]
-    [InlineData("jane.smith@digital.education.gov.uk")]
-    [InlineData("jane.smith@education.gov.uk.example.com")]
-    [InlineData("jane.smith@noteducation.gov.uk")]
-    [InlineData("education.gov.uk")]
-    [InlineData("jane.smith@")]
+    [InlineData("TEST ORGANISATION LTD")]
+    [InlineData("Department of Health")]
     [InlineData("")]
-    public async Task UserWithAnotherEmail_IsNotDfeUser(string email)
+    public async Task OrganisationWithoutDfeName_IsNotDfeUser(string name)
     {
-        (await IsDfeUserAsync(email, DfeEmailDomains)).Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task UserWithDfeEmail_SignedInAsASchool_IsStillDfeUser()
-    {
-        (await IsDfeUserAsync("jane.smith@education.gov.uk", DfeEmailDomains, OrganisationCategoryIds.Establishment))
-            .Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task ConfiguredDomainWithLeadingAt_StillMatches()
-    {
-        (await IsDfeUserAsync("jane.smith@education.gov.uk", ["@education.gov.uk"])).Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task NoConfiguredEmailDomains_NobodyIsDfeUser()
-    {
-        (await IsDfeUserAsync("jane.smith@education.gov.uk", [])).Should().BeFalse();
+        (await IsDfeUserAsync(name)).Should().BeFalse();
     }
 
     [Fact]
     public async Task UserWhoIsNotSignedIn_IsNotDfeUser()
     {
-        var identifier = CreateIdentifier("jane.smith@education.gov.uk", DfeEmailDomains);
-        var principal = new ClaimsPrincipal(new ClaimsIdentity());
+        var identifier = new DfeUserIdentifier(new StubUserService("Department for Education"), NullLogger<DfeUserIdentifier>.Instance);
 
-        (await identifier.IsDfeUserAsync(principal)).Should().BeFalse();
+        (await identifier.IsDfeUserAsync(new ClaimsPrincipal(new ClaimsIdentity()))).Should().BeFalse();
     }
 
     private static Task<bool> IsDfeUserAsync(
-        string email,
-        string[] configuredDomains,
+        string name,
         string categoryId = OrganisationCategoryIds.LocalAuthority) =>
-        CreateIdentifier(email, configuredDomains, categoryId)
+        new DfeUserIdentifier(new StubUserService(name, categoryId), NullLogger<DfeUserIdentifier>.Instance)
             .IsDfeUserAsync(new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", "user-1")], "TestAuth")));
 
-    private static DfeUserIdentifier CreateIdentifier(
-        string email,
-        string[] configuredDomains,
-        string categoryId = OrganisationCategoryIds.LocalAuthority) =>
-        new(
-            new MockDsiUserService(new TestUserOrganisation { CategoryId = categoryId, Email = email }),
-            Options.Create(new DfeUserOptions { EmailDomains = configuredDomains }));
+    private sealed class StubUserService(string name, string categoryId = OrganisationCategoryIds.LocalAuthority) : IUserService
+    {
+        public Task<User?> GetUserFromClaimsAsync(ClaimsPrincipal principal) => Task.FromResult<User?>(null);
+
+        public Task<Organisation?> GetCurrentOrganisationAsync(ClaimsPrincipal principal) =>
+            Task.FromResult<Organisation?>(new Organisation
+            {
+                Id = "org-1",
+                Name = name,
+                Category = new Category { Id = categoryId }
+            });
+
+        public Task<bool> SetCurrentOrganisationAsync(ClaimsPrincipal principal, string organisationId) => Task.FromResult(false);
+
+        public string? GetUserId(ClaimsPrincipal principal) => null;
+
+        public string? GetUserEmail(ClaimsPrincipal principal) => null;
+
+        public bool IsAuthenticated(ClaimsPrincipal principal) => principal.Identity?.IsAuthenticated == true;
+
+        public bool HasRole(ClaimsPrincipal principal, string role) => false;
+    }
 }

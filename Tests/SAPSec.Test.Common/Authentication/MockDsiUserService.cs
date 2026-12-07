@@ -20,7 +20,7 @@ public class MockDsiUserService : IUserService
             testUserOrganisation?.CategoryId ?? TestUserOrganisation.DefaultCategoryId,
             testUserOrganisation?.Urn ?? TestUserOrganisation.DefaultUrn,
             testUserOrganisation?.Phase ?? TestUserOrganisation.DefaultPhase,
-            testUserOrganisation?.Name ?? TestUserOrganisation.DefaultName,
+            testUserOrganisation?.OrganisationName ?? TestUserOrganisation.DefaultName,
             testUserOrganisation?.Email ?? TestUserOrganisation.NonDfeEmail);
     }
 

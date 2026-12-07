@@ -119,7 +119,7 @@ public class SchoolAccessHandlerTests
         return new(
             userService,
             new FixedFeatureFlagService(enabled: !_restrictionsEnabled),
-            new DfeUserIdentifier(userService, Options.Create(new DfeUserOptions { EmailDomains = [TestUserOrganisation.DfeEmailDomain] })),
+            new DfeUserIdentifier(userService, NullLogger<DfeUserIdentifier>.Instance),
             NullLogger<SchoolAccessHandler>.Instance);
     }
 

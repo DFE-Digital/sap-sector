@@ -25,6 +25,11 @@ public class TestUserOrganisation
 
     public const string DefaultEmail = DfeEmail;
 
+    public const string DfeOrganisationName = "DEPARTMENT FOR EDUCATION";
+
+    // Tests choose between DfE and non-DfE users through the email constants; a DfE email signs in as the DfE organisation.
+    public string OrganisationName => Email.EndsWith("@" + DfeEmailDomain, StringComparison.OrdinalIgnoreCase) ? DfeOrganisationName : Name;
+
     public string CategoryId { get; set; } = DefaultCategoryId;
 
     public string Urn { get; set; } = DefaultUrn;

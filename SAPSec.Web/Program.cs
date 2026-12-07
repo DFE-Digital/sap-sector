@@ -154,7 +154,6 @@ public class Program
         builder.Services.AddScoped<IAuthorizationHandler, SchoolAccessHandler>();
         builder.Services.AddScoped<IAuthorizationHandler, BreadcrumbNavigationHandler>();
         builder.Services.AddScoped<IAuthorizationHandler, FindASchoolHandler>();
-        builder.Services.Configure<DfeUserOptions>(builder.Configuration.GetSection(DfeUserOptions.SectionName));
         builder.Services.AddScoped<IDfeUserIdentifier, DfeUserIdentifier>();
 
         builder.Services.AddDfeAnalyticsDependencies(builder.Environment);

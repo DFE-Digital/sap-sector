@@ -79,9 +79,7 @@ public class BreadcrumbNavigationHandlerTests
     private BreadcrumbNavigationHandler CreateHandler()
     {
         var userService = new MockDsiUserService(_testUser);
-        var dfeUserIdentifier = new DfeUserIdentifier(
-            userService,
-            Options.Create(new DfeUserOptions { EmailDomains = [TestUserOrganisation.DfeEmailDomain] }));
+        var dfeUserIdentifier = new DfeUserIdentifier(userService, Microsoft.Extensions.Logging.Abstractions.NullLogger<DfeUserIdentifier>.Instance);
 
         return new(userService, new FixedFeatureFlagService(enabled: !_restrictionsEnabled), dfeUserIdentifier);
     }
