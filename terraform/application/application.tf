@@ -32,7 +32,8 @@ module "application_configuration" {
   config_variables = merge({
     ENVIRONMENT_NAME = var.environment
     PGSSLMODE        = local.postgres_ssl_mode
-  }, local.federated_auth_configmap, contains(["test", "review"], var.config) ? {
+  }, local.federated_auth_configmap, contains(["test", "review", "preapproval"], var.config) ? {
+    # Override config settings from build-and-deploy workflow (but only on non-production environments)
     Postgres__MaxPoolSize = tostring(var.load_testing_database_max_pool_size)
     Postgres__ConnectionTimeoutSeconds = "60"
     Caching__EnableUseCaseCaching  = tostring(var.load_testing_enable_caching)
