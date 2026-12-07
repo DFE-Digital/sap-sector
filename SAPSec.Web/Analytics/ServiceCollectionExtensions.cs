@@ -15,13 +15,16 @@ public static class ServiceCollectionExtensions
         var settings = configuration.GetSection(AnalyticsSettings.SectionName).Get<AnalyticsSettings>();
         if (settings?.EnableAnalytics is true)
         {
-            services.AddScoped<ICustomEventService, CustomEventService>();
-            services.Configure<CustomEventLocations>(configuration.GetSection(CustomEventLocations.SectionName));
-            services.AddDfeAnalytics().AddAspNetCoreIntegration(options =>
+            if (settings?.EnableDfeAnalytics is true)
             {
-                options.RequestFilter = ctx =>
-                    ctx.Request.Path != "/healthcheck";
-            });
+                services.AddScoped<ICustomEventService, CustomEventService>();
+                services.Configure<CustomEventLocations>(configuration.GetSection(CustomEventLocations.SectionName));
+                services.AddDfeAnalytics().AddAspNetCoreIntegration(options =>
+                {
+                    options.RequestFilter = ctx =>
+                        ctx.Request.Path != "/healthcheck";
+                });
+            }
 
             services.PostConfigure<AnalyticsSettings>(options =>
             {
@@ -53,7 +56,7 @@ public static class ServiceCollectionExtensions
     public static void UseAnalytics(this WebApplication app, IConfiguration configuration)
     {
         var settings = configuration.GetSection(AnalyticsSettings.SectionName).Get<AnalyticsSettings>();
-        if (settings?.EnableAnalytics is true)
+        if (settings?.EnableAnalytics is true && settings?.EnableDfeAnalytics is true)
         {
             app.UseDfeAnalytics();
         }
