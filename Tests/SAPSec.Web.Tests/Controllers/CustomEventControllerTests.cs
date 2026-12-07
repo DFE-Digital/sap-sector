@@ -41,13 +41,52 @@ public class CustomEventControllerTests
     [InlineData("mailto:test@example.com", "mailto_link_click")]
     public async Task CustomEventTracking_SendsCustomEvent(string url, string eventName)
     {
-        var clickData = new ClickData { Text = "text", Url = url };
+        var clickData = new EventData { EventType = EventType.LinkClick, LinkText = "text", LinkUrl = url };
 
         var result = await _sut.CustomEventTracking(clickData);
 
         result.Should().BeOfType<OkResult>();
 
-        _customEventServiceMock.Verify(x => x.SendCustomEvent(It.Is<ClickData>(c => c.Url == url), eventName), Times.Once);
+        _customEventServiceMock.Verify(x => x.SendCustomEvent(It.Is<EventData>(c => c.LinkUrl == url), eventName), Times.Once);
+    }
+
+    [Fact]
+    public async Task CustomEventTracking_PreservesLinkTextAndUrl()
+    {
+        var eventData = new EventData { EventType = EventType.LinkClick, LinkText = "Start now", LinkUrl = "https://compare-connect-similar-schools.education.gov.uk/auth/signin" };
+
+        await _sut.CustomEventTracking(eventData);
+
+        _customEventServiceMock.Verify(x => x.SendCustomEvent(
+            It.Is<EventData>(c => c.LinkText == "Start now" && c.LinkUrl == eventData.LinkUrl), "cta_start_now_click"), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("open")]
+    [InlineData("close")]
+    public async Task CustomEventTracking_SendsDetailsClick(string interaction)
+    {
+        var eventData = new EventData
+        {
+            EventType = EventType.DetailsClick,
+            DetailsSectionName = "Progress 8",
+            DetailsSectionLabel = "Information about Progress 8",
+            DetailsInteractionType = interaction
+        };
+
+        var result = await _sut.CustomEventTracking(eventData);
+
+        result.Should().BeOfType<OkResult>();
+        _customEventServiceMock.Verify(x => x.SendCustomEvent(eventData, "details_click"), Times.Once);
+    }
+
+    [Fact]
+    public async Task CustomEventTracking_UnknownEventType_ReturnsBadRequest()
+    {
+        var result = await _sut.CustomEventTracking(new EventData { EventType = "other" });
+
+        result.Should().BeOfType<BadRequestObjectResult>();
+        _customEventServiceMock.Verify(x => x.SendCustomEvent(It.IsAny<EventData>(), It.IsAny<string>()), Times.Never);
     }
 
     [Theory]
@@ -57,12 +96,12 @@ public class CustomEventControllerTests
     [InlineData("https://compare-connect-similar-schools-pr-240.test.teacherservices.cloud/school/123456")]
     public async Task PostCustomEventTracking_DoesNotSendEventForNonMatchingUrls(string url)
     {
-        var clickData = new ClickData { Text = "text", Url = url };
+        var clickData = new EventData { EventType = EventType.LinkClick, LinkText = "text", LinkUrl = url };
 
         var result = await _sut.CustomEventTracking(clickData);
 
         result.Should().BeOfType<OkResult>();
 
-        _customEventServiceMock.Verify(x => x.SendCustomEvent(It.Is<ClickData>(c => c.Url == url), It.IsAny<string>()), Times.Never);
+        _customEventServiceMock.Verify(x => x.SendCustomEvent(It.Is<EventData>(c => c.LinkUrl == url), It.IsAny<string>()), Times.Never);
     }
 }
