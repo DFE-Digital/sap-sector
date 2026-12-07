@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using SAPSec.Core.UseCases;
 
 namespace SAPSec.Core.Caching;
@@ -134,7 +135,8 @@ public static class ServiceCollectionExtensions
         var cachedUseCaseType = typeof(CachedUseCase<,>).MakeGenericType(interfaceType.GenericTypeArguments);
 
         var cache = sp.GetRequiredService<ICache>();
-        var cachedUseCase = Activator.CreateInstance(cachedUseCaseType, useCase, cache);
+        var logger = sp.GetRequiredService(typeof(ILogger<>).MakeGenericType(cachedUseCaseType));
+        var cachedUseCase = Activator.CreateInstance(cachedUseCaseType, useCase, cache, logger);
 
         if (cachedUseCase is null)
         {

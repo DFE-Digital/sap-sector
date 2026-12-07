@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SAPSec.Core.Caching;
@@ -11,7 +10,6 @@ using SAPSec.Infrastructure.Json;
 using SAPSec.Web;
 using SAPSec.Web.Authentication;
 using SAPSec.Web.Caching;
-using SAPSec.Web.Extensions;
 using SAPSec.Web.Services;
 
 namespace SAPSec.Test.Accessibility.Setup;
@@ -43,6 +41,7 @@ public class AccessibilityTestsWebApplicationFactory : WebApplicationFactory<Pro
             .ConfigureServices((context, services) =>
             {
                 services.AddJsonDependencies(context.Configuration);
+
                 services.AddCaching(context.Configuration, (services, config) =>
                 {
                     // If caching is enabled:

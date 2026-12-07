@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using SAPSec.Core.Caching;
 using SAPSec.Data.Repositories;
 using SAPSec.Test.Common.InMemory;
-using SAPSec.Web.Extensions;
 
 namespace SAPSec.Test.Integration.Setup;
 
@@ -12,8 +11,12 @@ public class InMemoryRepositoryIntegrationTestsWebApplicationFactory : Integrati
 {
     protected override IServiceCollection ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
-        services.RemoveAll<ICache>();
-        services.AddSingleton<ICache, InMemoryCache>();
+        services.AddCaching(configuration, (services, config) =>
+        {
+            // If caching is enabled:
+            services.RemoveAll<ICache>();
+            services.AddSingleton<ICache, InMemoryCache>();
+        });
 
         services.RemoveAll<IEstablishmentRepository>();
         services.RemoveAll<ISimilarSchoolsPrimaryRepository>();
