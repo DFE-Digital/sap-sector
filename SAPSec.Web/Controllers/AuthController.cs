@@ -4,45 +4,36 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SAPSec.Core.Authentication;
-using SAPSec.Web.Services;
+using SAPSec.Web.Constants;
 
 namespace SAPSec.Web.Controllers;
 
 [Route("auth")]
 public class AuthController(
     IUserService userService,
-    ILogger<AuthController> logger,
-    IStartPageService startPageService) : Controller
+    ILogger<AuthController> logger) : Controller
 {
     private readonly IUserService _userService = userService ?? throw new ArgumentNullException(nameof(userService));
     private readonly ILogger<AuthController> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    private readonly IStartPageService _startPageService = startPageService ?? throw new ArgumentNullException(nameof(startPageService));
-
-    private static class Routes
-    {
-        public const string SignIn = "signin";
-        public const string SignOut = "signout";
-        public const string SignedOut = "signed-out";
-    }
 
     private static class LogMessages
     {
         public const string UserSigningOut = "User {UserId} signing out";
     }
 
-    [HttpGet(Routes.SignIn)]
+    [HttpGet("signin")]
     [AllowAnonymous]
-    public async Task<IActionResult> SignIn(string? returnUrl = null)
+    public IActionResult SignIn(string? returnUrl = null)
     {
         if (IsUserAuthenticated())
         {
             return RedirectToLocal(returnUrl);
         }
 
-        return await ChallengeWithRedirect(returnUrl);
+        return ChallengeWithRedirect(returnUrl);
     }
 
-    [HttpGet(Routes.SignOut)]
+    [HttpGet("signout")]
     [AllowAnonymous]
     public new async Task<IActionResult> SignOut()
     {
@@ -60,7 +51,7 @@ public class AuthController(
         return SignOut(properties, OpenIdConnectDefaults.AuthenticationScheme);
     }
 
-    [HttpGet(Routes.SignedOut)]
+    [HttpGet("signed-out")]
     [AllowAnonymous]
     public IActionResult SignedOut()
     {
@@ -74,11 +65,11 @@ public class AuthController(
         return _userService.IsAuthenticated(User);
     }
 
-    private async Task<IActionResult> ChallengeWithRedirect(string? returnUrl)
+    private IActionResult ChallengeWithRedirect(string? returnUrl)
     {
         var properties = new AuthenticationProperties
         {
-            RedirectUri = returnUrl ?? await _startPageService.GetStartUrlAsync()
+            RedirectUri = returnUrl ?? Routes.Home
         };
 
         return Challenge(properties, OpenIdConnectDefaults.AuthenticationScheme);
@@ -98,17 +89,12 @@ public class AuthController(
             return Redirect(returnUrl!);
         }
 
-        return RedirectToHome();
+        return Redirect(Routes.Home);
     }
 
     private bool IsValidLocalUrl(string? url)
     {
         return !string.IsNullOrEmpty(url) && Url.IsLocalUrl(url);
-    }
-
-    private IActionResult RedirectToHome()
-    {
-        return RedirectToAction("Index", "Home");
     }
 
     #endregion

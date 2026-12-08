@@ -716,7 +716,7 @@ public class SchoolPagesIntegrationTests(
         var homeBreadcrumb = page.QuerySelector(".govuk-breadcrumbs__link");
         homeBreadcrumb.Should().NotBeNull();
         homeBreadcrumb!.TextContent.Trim().Should().Be("Home");
-        homeBreadcrumb.GetAttribute("href").Should().Be(Routes.UserHome);
+        homeBreadcrumb.GetAttribute("href").Should().Be(Routes.Home);
     }
 
     [Fact]
@@ -730,7 +730,7 @@ public class SchoolPagesIntegrationTests(
         var homeBreadcrumb = page.QuerySelector(".govuk-breadcrumbs__link");
         homeBreadcrumb.Should().NotBeNull();
         homeBreadcrumb!.TextContent.Trim().Should().Be("Home");
-        homeBreadcrumb.GetAttribute("href").Should().Be(Routes.UserHome);
+        homeBreadcrumb.GetAttribute("href").Should().Be(Routes.Home);
     }
 
     [Fact]

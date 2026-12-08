@@ -69,13 +69,13 @@ public class SchoolUserEligibilityIntegrationTests(InMemoryRepositoryIntegration
             CloseDate = cutoff.AddYears(-3).AddDays(daysFromCutoff).ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)
         });
 
-        var login = await fixture.NonRedirectingClient.GetAsync(Routes.UserHome);
+        var login = await fixture.NonRedirectingClient.GetAsync(Routes.Home);
         login.StatusCode.Should().Be(eligible ? HttpStatusCode.Redirect : HttpStatusCode.NotFound);
 
         if (eligible)
         {
             login.Headers.Location!.OriginalString.Should().Be(Routes.School(Urn, phase));
-            var overview = await fixture.Client.GetAsync(Routes.UserHome);
+            var overview = await fixture.Client.GetAsync(Routes.Home);
             overview.StatusCode.Should().Be(HttpStatusCode.OK);
         }
         else
@@ -97,7 +97,7 @@ public class SchoolUserEligibilityIntegrationTests(InMemoryRepositoryIntegration
             URN = Urn, PhaseOfEducationName = "Primary", EstablishmentStatusId = "4"
         });
 
-        var response = await fixture.NonRedirectingClient.GetAsync(Routes.UserHome);
+        var response = await fixture.NonRedirectingClient.GetAsync(Routes.Home);
 
         response.StatusCode.Should().Be(HttpStatusCode.Redirect);
     }

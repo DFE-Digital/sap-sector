@@ -33,7 +33,7 @@ public class AccessDeniedAccessibilityTests(AccessibilityTestsFixture fixture) :
         Fixture.TestUser.Email = TestUserOrganisation.NonDfeEmail;
         await Page.SetViewportSizeAsync(width, 900);
 
-        var response = await Page.GotoAsync(Routes.UserHome);
+        var response = await Page.GotoAsync(Routes.Home);
 
         response.Should().NotBeNull();
         response!.Status.Should().Be(403);
