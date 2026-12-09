@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.Playwright;
 using SAPSec.Test.Common.Playwright;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.EndToEnd.Setup;
 using SAPSec.Web.Constants;
 using Xunit;
@@ -11,6 +12,8 @@ namespace SAPSec.Test.EndToEnd.AllThrough;
 public class AttendanceMeasuresPageEndToEndTests(EndToEndTestsFixture fixture)
     : EndToEndTests(fixture)
 {
+    private static readonly AcademicYearRange Years = SeededAcademicYears.Attendance;
+
     private const string PrimaryHeaderText = "Primary attendance";
     private const string SecondaryHeaderText = "Secondary attendance";
 
@@ -52,7 +55,7 @@ public class AttendanceMeasuresPageEndToEndTests(EndToEndTestsFixture fixture)
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = panel.Locator("[data-content-toggle-name=\"2024 to 2025\"]");
+        var currentYearPanel = panel.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = panel.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -64,7 +67,7 @@ public class AttendanceMeasuresPageEndToEndTests(EndToEndTestsFixture fixture)
 
         await Expect(currentYearPanel).ToBeHiddenAsync();
         await Expect(yearByYearPanel).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2024 to 2025 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
@@ -88,7 +91,7 @@ public class AttendanceMeasuresPageEndToEndTests(EndToEndTestsFixture fixture)
         var schoolLabels = await schools.AllTrimmedTextContentsAsync();
         schoolLabels.Should().Contain([laLabel, englandLabel]);
 
-        foreach (var year in new[] { "2022 to 2023", "2023 to 2024", "2024 to 2025" })
+        foreach (var year in new[] { Years.Previous2, Years.Previous, Years.Current })
         {
             var column = await table.GetTableColumnAsync(year);
             await Expect(column).ToBePercentageValuesHavingCount(3);

@@ -5,6 +5,7 @@ using SAPSec.Core.Text;
 using SAPSec.Test.Common.AngleSharp;
 using SAPSec.Test.Common.Builders;
 using SAPSec.Test.Common.FluentAssertions;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.Integration.Setup;
 using SAPSec.Web.Constants;
 using System.Net;
@@ -16,6 +17,8 @@ public class SchoolAttendanceMeasuresPageIntegrationTests(
     InMemoryRepositoryIntegrationTestFixture fixture,
     ITestOutputHelper outputHelper) : InMemoryRepositoryIntegrationTests(fixture, outputHelper)
 {
+    private static readonly AcademicYearRange Years = SeededAcademicYears.Attendance;
+
     private const string Urn = "100001";
 
     public override Task DisposeAsync()
@@ -109,14 +112,14 @@ public class SchoolAttendanceMeasuresPageIntegrationTests(
 
         var primaryTable = page.ElementWithTestIdShouldExist<IHtmlTableElement>("primary-absence-table-view-table");
         primaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "6.70%", "6.80%", "6.91%"],
             ["Local authority primary schools average", "4.90%", "5.00%", "5.12%"],
             ["Primary schools in England average", "4.60%", "4.70%", "4.83%"]);
 
         var secondaryTable = page.ElementWithTestIdShouldExist<IHtmlTableElement>("secondary-absence-table-view-table");
         secondaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "6.70%", "6.80%", "6.91%"],
             ["Local authority secondary schools average", "6.30%", "6.40%", "6.57%"],
             ["Secondary schools in England average", "5.90%", "6.00%", "6.11%"]);
@@ -164,14 +167,14 @@ public class SchoolAttendanceMeasuresPageIntegrationTests(
 
         var primaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("primary-absence-table-view-table");
         primaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "No available data", "No available data", "No available data"],
             ["Local authority primary schools average", "19.00%", "19.50%", "20.00%"],
             ["Primary schools in England average", "No available data", "No available data", "No available data"]);
 
         var secondaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("secondary-absence-table-view-table");
         secondaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "No available data", "No available data", "No available data"],
             ["Local authority secondary schools average", "6.30%", "6.40%", "6.57%"],
             ["Secondary schools in England average", "No available data", "No available data", "No available data"]);
@@ -198,14 +201,14 @@ public class SchoolAttendanceMeasuresPageIntegrationTests(
 
         var secondaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("secondary-absence-table-view-table");
         secondaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "No available data", "No available data", "No available data"],
             ["Local authority secondary schools average", "24.00%", "24.50%", "25.00%"],
             ["Secondary schools in England average", "No available data", "No available data", "No available data"]);
 
         var primaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("primary-absence-table-view-table");
         primaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "No available data", "No available data", "No available data"],
             ["Local authority primary schools average", "4.90%", "5.00%", "5.12%"],
             ["Primary schools in England average", "No available data", "No available data", "No available data"]);
@@ -233,14 +236,14 @@ public class SchoolAttendanceMeasuresPageIntegrationTests(
 
         var primaryTable = page.ElementWithTestIdShouldExist<IHtmlTableElement>("primary-absence-table-view-table");
         primaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "7.89%", "8.32%", "8.11%"],
             ["Local authority primary schools average", "8.91%", "8.98%", "9.10%"],
             ["Primary schools in England average", "9.50%", "8.52%", "7.21%"]);
 
         var secondaryTable = page.ElementWithTestIdShouldExist<IHtmlTableElement>("secondary-absence-table-view-table");
         secondaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "7.89%", "8.32%", "8.11%"],
             ["Local authority secondary schools average", "9.88%", "10.00%", "10.10%"],
             ["Secondary schools in England average", "5.90%", "6.00%", "6.12%"]);
@@ -322,14 +325,14 @@ public class SchoolAttendanceMeasuresPageIntegrationTests(
 
         var primaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("primary-absence-table-view-table");
         primaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "7.30%", "7.40%", "7.51%"],
             ["Local authority primary schools average", "5.40%", "5.50%", "5.62%"],
             ["Primary schools in England average", "4.80%", "4.90%", "5.03%"]);
 
         var secondaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("secondary-absence-table-view-table");
         secondaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "6.70%", "6.80%", "6.91%"],
             ["Local authority secondary schools average", "6.30%", "6.40%", "6.57%"],
             ["Secondary schools in England average", "5.90%", "6.00%", "6.11%"]);
@@ -351,14 +354,14 @@ public class SchoolAttendanceMeasuresPageIntegrationTests(
 
         var secondaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("secondary-absence-table-view-table");
         secondaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "7.30%", "7.40%", "7.51%"],
             ["Local authority secondary schools average", "6.80%", "6.90%", "7.07%"],
             ["Secondary schools in England average", "6.40%", "6.50%", "6.61%"]);
 
         var primaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("primary-absence-table-view-table");
         primaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "6.70%", "6.80%", "6.91%"],
             ["Local authority primary schools average", "4.90%", "5.00%", "5.12%"],
             ["Primary schools in England average", "4.60%", "4.70%", "4.83%"]);
@@ -386,14 +389,14 @@ public class SchoolAttendanceMeasuresPageIntegrationTests(
 
         var primaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("primary-absence-table-view-table");
         primaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "No available data", "No available data", "No available data"],
             ["Local authority primary schools average", "19.00%", "19.50%", "20.00%"],
             ["Primary schools in England average", "No available data", "No available data", "No available data"]);
 
         var secondaryTable = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("secondary-absence-table-view-table");
         secondaryTable.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "No available data", "No available data", "No available data"],
             ["Local authority secondary schools average", "6.60%", "6.70%", "6.80%"],
             ["Secondary schools in England average", "No available data", "No available data", "No available data"]);
