@@ -523,3 +523,7 @@ SAPData/DataMap/CleanedFiles
 SAPData/Sql
 !SAPData/Sql/00_cleanup.sql
 !SAPData/Sql/run_all.sql
+
+# Lock files are ignored so provider upgrades only happen deliberately.
+# To change one, regenerate it and force-add it with `git add -f`.
+.terraform.lock.hcl
