@@ -7,6 +7,27 @@ links_edubasealldataYYYYmmDD
 grouplinks_edubaseallacademiesandfreeYYYYmmDD
 school-email-addresses-24-08-2026
 
+# Similar School Sources
+2026_07_03_neighbours_list_primary
+2026_07_03_matched_primary_schools_data
+
+# KS2 sources
+ccss_ks2_r_school_attainment_data_2026
+ccss_ks2_r_school_information_data_2026
+ccss_ks2_r_la_nat_attainment_data_2026
+ccss_ks2_r_la_nat_information_data_2026
+
+# Absence sources
+6_absence_3term_characteristics
+1_absence_3term_nat_reg_la
+1a_absence_3term_school
+oa_percent_3term_sch_202223_ccss
+oa_percent_3term_sch_202324_ccss
+oa_percent_3term_sch_202425_ccss
+pa_percent_3term_sch_202223_ccss
+pa_percent_3term_sch_202324_ccss
+pa_percent_3term_sch_202425_ccss
+
 # KS4 sources
 ees_ks4_202223_api
 
