@@ -952,13 +952,10 @@ jobs:
             exit 1
           fi
 
-          maintenance_port_name="$(kubectl -n "${NAMESPACE}" get svc "${maintenance_service}" -o jsonpath='{.spec.ports[0].name}')"
-          maintenance_port_number="$(kubectl -n "${NAMESPACE}" get svc "${maintenance_service}" -o jsonpath='{.spec.ports[0].port}')"
-
           ingress_json="$(kubectl -n "${NAMESPACE}" get ingress -o json)"
-          matching_ingresses="$(
+          find_ingresses_for_service() {
             printf '%s' "${ingress_json}" |
-              jq -r --arg svc "${primary_service}" '
+              jq -r --arg svc "$1" '
                 .items[]
                 | select(
                     ((.spec.defaultBackend.service.name // "") == $svc)
@@ -966,13 +963,26 @@ jobs:
                   )
                 | .metadata.name
               '
-          )"
+          }
+          matching_ingresses="$(find_ingresses_for_service "${primary_service}")"
 
           if [ -z "${matching_ingresses}" ]; then
+            maintenance_ingresses="$(find_ingresses_for_service "${maintenance_service}")"
+            if [ -n "${maintenance_ingresses}" ]; then
+              echo "Maintenance page is already enabled in namespace ${NAMESPACE}."
+              echo "already_enabled=true" >> "$GITHUB_OUTPUT"
+              echo "maintenance_service=${maintenance_service}" >> "$GITHUB_OUTPUT"
+              echo "ingress_count=0" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
             echo "No ingress found routing to service ${primary_service} in namespace ${NAMESPACE}."
             kubectl -n "${NAMESPACE}" get ingress -o wide
             exit 1
           fi
+
+          maintenance_port_name="$(kubectl -n "${NAMESPACE}" get svc "${maintenance_service}" -o jsonpath='{.spec.ports[0].name}')"
+          maintenance_port_number="$(kubectl -n "${NAMESPACE}" get svc "${maintenance_service}" -o jsonpath='{.spec.ports[0].port}')"
 
           printf '%s' "${ingress_json}" |
             jq --arg svc "${primary_service}" '
@@ -1047,11 +1057,19 @@ jobs:
         shell: pwsh
         run: |
           $reportDir = $env:PIPELINE_REPORT_DIR
+          $status = "${{ steps.enable_maintenance.outcome }}"
+          $message = "Maintenance routing step finished with status $status."
+          if ("${{ steps.enable_maintenance.outputs.already_enabled }}" -eq "true") {
+            $status = "skipped"
+            $message = "Maintenance was already enabled before ETL."
+          } elseif ($status -eq "success") {
+            $message = "Switched matching ingress routes to the maintenance service before ETL."
+          }
           $summary = [pscustomobject]@{
             stage = "maintenance-enable"
-            status = "${{ steps.enable_maintenance.outcome }}"
+            status = $status
             utcTime = [DateTime]::UtcNow.ToString("o")
-            summary = "Switched matching ingress routes to the maintenance service before ETL."
+            summary = $message
             metadata = [ordered]@{
               namespace = $env:NAMESPACE
               service = "${{ steps.enable_maintenance.outputs.maintenance_service }}"
@@ -1225,7 +1243,7 @@ jobs:
       - name: Disable maintenance page
         id: disable_maintenance
         # TODO: re-enable for test once maintenance page setup is verified there
-        if: ${{ always() && matrix.target_env != 'test' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') }}
+        if: ${{ always() && steps.enable_maintenance.outputs.already_enabled != 'true' && matrix.target_env != 'test' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1255,7 +1273,13 @@ jobs:
             stage = "maintenance-disable"
             status = $status
             utcTime = [DateTime]::UtcNow.ToString("o")
-            summary = "Restored ingress configuration after ETL."
+            summary = if ("${{ steps.enable_maintenance.outputs.already_enabled }}" -eq "true") {
+              "Kept the existing maintenance routing in place after ETL."
+            } elseif ($status -eq "completed") {
+              "Restored ingress configuration after ETL."
+            } else {
+              "Maintenance restore finished with status $status."
+            }
             metadata = [ordered]@{
               environment = $env:DEPLOY_ENV
               restoreStatus = "${{ steps.disable_maintenance.outputs.restore_status }}"
