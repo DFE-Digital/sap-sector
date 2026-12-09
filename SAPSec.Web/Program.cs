@@ -120,11 +120,11 @@ public class Program
         {
             builder.Services.AddAuthentication(options =>
             {
-                options.DefaultScheme = "TestScheme";
-                options.DefaultAuthenticateScheme = "TestScheme";
-                options.DefaultChallengeScheme = "TestScheme";
+                options.DefaultScheme = AuthenticationConstants.TestScheme;
+                options.DefaultAuthenticateScheme = AuthenticationConstants.TestScheme;
+                options.DefaultChallengeScheme = AuthenticationConstants.TestScheme;
             })
-            .AddScheme<AuthenticationSchemeOptions, AutoAuthenticationHandler>("TestScheme", null);
+            .AddScheme<AuthenticationSchemeOptions, AutoAuthenticationHandler>(AuthenticationConstants.TestScheme, null);
         }
         else
         {
