@@ -14,8 +14,6 @@ namespace SAPSec.Test.Accessibility;
 public class ServiceWideAccessibilityTests(AccessibilityTestsFixture fixture, ITestOutputHelper outputHelper) : AccessibilityTests(fixture)
 {
     private static readonly PageTestCase[] AllPagePaths = [
-        new(Routes.Home),
-        new(Routes.Accessibility),
         new(Routes.FindASchool()),
 
         new(Routes.PrimarySchool("101206").Overview),

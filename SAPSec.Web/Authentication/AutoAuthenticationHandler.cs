@@ -1,7 +1,7 @@
-﻿using System.Security.Claims;
-using System.Text.Encodings.Web;
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
+using System.Security.Claims;
+using System.Text.Encodings.Web;
 
 namespace SAPSec.Web.Authentication;
 
@@ -25,9 +25,9 @@ public class AutoAuthenticationHandler(
             new Claim("organisation:name", "UI Test Organisation")
         };
 
-        var identity = new ClaimsIdentity(claims, "TestScheme");
+        var identity = new ClaimsIdentity(claims, AuthenticationConstants.TestScheme);
         var principal = new ClaimsPrincipal(identity);
-        var ticket = new AuthenticationTicket(principal, "TestScheme");
+        var ticket = new AuthenticationTicket(principal, AuthenticationConstants.TestScheme);
 
         return Task.FromResult(AuthenticateResult.Success(ticket));
     }
