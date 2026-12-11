@@ -931,9 +931,6 @@ jobs:
         run: |
           set -euo pipefail
           primary_service="${SERVICE_NAME}-${DEPLOY_ENV}"
-          maintenance_dir="${RUNNER_TEMP}/maintenance"
-          backup_file="${maintenance_dir}/${DEPLOY_ENV}-ingresses.json"
-          mkdir -p "${maintenance_dir}"
 
           maintenance_service="$(
             kubectl -n "${NAMESPACE}" get svc -o json |
@@ -952,13 +949,10 @@ jobs:
             exit 1
           fi
 
-          maintenance_port_name="$(kubectl -n "${NAMESPACE}" get svc "${maintenance_service}" -o jsonpath='{.spec.ports[0].name}')"
-          maintenance_port_number="$(kubectl -n "${NAMESPACE}" get svc "${maintenance_service}" -o jsonpath='{.spec.ports[0].port}')"
-
           ingress_json="$(kubectl -n "${NAMESPACE}" get ingress -o json)"
-          matching_ingresses="$(
+          find_ingresses_for_service() {
             printf '%s' "${ingress_json}" |
-              jq -r --arg svc "${primary_service}" '
+              jq -r --arg svc "$1" '
                 .items[]
                 | select(
                     ((.spec.defaultBackend.service.name // "") == $svc)
@@ -966,13 +960,27 @@ jobs:
                   )
                 | .metadata.name
               '
-          )"
+          }
+          maintenance_ingresses="$(find_ingresses_for_service "${maintenance_service}")"
+          if [ -n "${maintenance_ingresses}" ]; then
+            echo "Maintenance page is already enabled in namespace ${NAMESPACE}."
+            echo "already_enabled=true" >> "$GITHUB_OUTPUT"
+            echo "maintenance_service=${maintenance_service}" >> "$GITHUB_OUTPUT"
+            echo "ingress_count=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
+          matching_ingresses="$(find_ingresses_for_service "${primary_service}")"
           if [ -z "${matching_ingresses}" ]; then
             echo "No ingress found routing to service ${primary_service} in namespace ${NAMESPACE}."
             kubectl -n "${NAMESPACE}" get ingress -o wide
             exit 1
           fi
+
+          maintenance_port_name="$(kubectl -n "${NAMESPACE}" get svc "${maintenance_service}" -o jsonpath='{.spec.ports[0].name}')"
+          maintenance_port_number="$(kubectl -n "${NAMESPACE}" get svc "${maintenance_service}" -o jsonpath='{.spec.ports[0].port}')"
+          maintenance_dir="$(mktemp -d "${RUNNER_TEMP}/maintenance.XXXXXX")"
+          backup_file="${maintenance_dir}/${DEPLOY_ENV}-ingresses.json"
 
           printf '%s' "${ingress_json}" |
             jq --arg svc "${primary_service}" '
@@ -1037,21 +1045,30 @@ jobs:
               ' "${current_file}" | kubectl apply -f -
           done <<< "${matching_ingresses}"
 
+          echo "backup_file=${backup_file}" >> "$GITHUB_OUTPUT"
+          echo "enabled_by_pipeline=true" >> "$GITHUB_OUTPUT"
           ingress_count="$(printf '%s\n' "${matching_ingresses}" | sed '/^$/d' | wc -l | xargs)"
           echo "maintenance_service=${maintenance_service}" >> "$GITHUB_OUTPUT"
           echo "ingress_count=${ingress_count}" >> "$GITHUB_OUTPUT"
-          echo "backup_file=${backup_file}" >> "$GITHUB_OUTPUT"
 
       - name: Summarise maintenance enable
         if: ${{ always() && matrix.target_env != 'test' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') }}
         shell: pwsh
         run: |
           $reportDir = $env:PIPELINE_REPORT_DIR
+          $status = "${{ steps.enable_maintenance.outcome }}"
+          $message = "Maintenance routing step finished with status $status."
+          if ("${{ steps.enable_maintenance.outputs.already_enabled }}" -eq "true") {
+            $status = "skipped"
+            $message = "Maintenance was already enabled before ETL."
+          } elseif ($status -eq "success") {
+            $message = "Switched matching ingress routes to the maintenance service before ETL."
+          }
           $summary = [pscustomobject]@{
             stage = "maintenance-enable"
-            status = "${{ steps.enable_maintenance.outcome }}"
+            status = $status
             utcTime = [DateTime]::UtcNow.ToString("o")
-            summary = "Switched matching ingress routes to the maintenance service before ETL."
+            summary = $message
             metadata = [ordered]@{
               namespace = $env:NAMESPACE
               service = "${{ steps.enable_maintenance.outputs.maintenance_service }}"
@@ -1224,12 +1241,13 @@ jobs:
 
       - name: Disable maintenance page
         id: disable_maintenance
-        # TODO: re-enable for test once maintenance page setup is verified there
-        if: ${{ always() && matrix.target_env != 'test' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') }}
+        if: ${{ always() && steps.enable_maintenance.outcome == 'success' && steps.enable_maintenance.outputs.enabled_by_pipeline == 'true' }}
         shell: bash
+        env:
+          MAINTENANCE_BACKUP_FILE: ${{ steps.enable_maintenance.outputs.backup_file }}
         run: |
           set -euo pipefail
-          backup_file="${RUNNER_TEMP}/maintenance/${DEPLOY_ENV}-ingresses.json"
+          backup_file="${MAINTENANCE_BACKUP_FILE}"
           if [ ! -f "${backup_file}" ]; then
             echo "No ingress backup found for ${DEPLOY_ENV}; skipping maintenance restore."
             echo "restore_status=skipped" >> "$GITHUB_OUTPUT"
@@ -1255,7 +1273,13 @@ jobs:
             stage = "maintenance-disable"
             status = $status
             utcTime = [DateTime]::UtcNow.ToString("o")
-            summary = "Restored ingress configuration after ETL."
+            summary = if ("${{ steps.enable_maintenance.outputs.already_enabled }}" -eq "true") {
+              "Kept the existing maintenance routing in place after ETL."
+            } elseif ($status -eq "completed") {
+              "Restored ingress configuration after ETL."
+            } else {
+              "Maintenance restore finished with status $status."
+            }
             metadata = [ordered]@{
               environment = $env:DEPLOY_ENV
               restoreStatus = "${{ steps.disable_maintenance.outputs.restore_status }}"
