@@ -8,8 +8,7 @@ public class DfeUserOptions
     public const string SectionName = "DfeUsers";
 
     /// <summary>
-    /// Email domains that identify DfE staff (e.g. "education.gov.uk"). Matched exactly, so a subdomain such as
-    /// "digital.education.gov.uk" must be listed separately if it should count.
+    /// The name of the organisation that identifies DfE staff (e.g. "Department for Education").
     /// </summary>
-    public string[] EmailDomains { get; set; } = [];
+    public string OrganisationName { get; set; };
 }

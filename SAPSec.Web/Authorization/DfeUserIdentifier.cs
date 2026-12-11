@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using SAPSec.Core.Authentication;
+using Serilog.Core;
 using System.Security.Claims;
 
 namespace SAPSec.Web.Authorization;
@@ -10,33 +11,53 @@ namespace SAPSec.Web.Authorization;
 /// </summary>
 public class DfeUserIdentifier(
     IUserService userService,
-    IOptions<DfeUserOptions> options) : IDfeUserIdentifier
+    IOptions<DfeUserOptions> options,
+    ILogger<DfeUserIdentifier> logger) : IDfeUserIdentifier
 {
-    public Task<bool> IsDfeUserAsync(ClaimsPrincipal principal)
+    public async Task<bool> IsDfeUserAsync(ClaimsPrincipal principal)
     {
         if (!userService.IsAuthenticated(principal))
         {
-            return Task.FromResult(false);
+            return false;
         }
 
-        var domain = EmailDomain(userService.GetUserEmail(principal));
-        if (domain is null)
-        {
-            return Task.FromResult(false);
-        }
+        var organisation = await userService.GetCurrentOrganisationAsync(principal);
 
-        var isDfeUser = options.Value.EmailDomains
-            .Where(configured => !string.IsNullOrWhiteSpace(configured))
-            .Any(configured => string.Equals(configured.Trim().TrimStart('@'), domain, StringComparison.OrdinalIgnoreCase));
+        var isDfeUser = organisation?.Name?.Contains(options.Value.OrganisationName, StringComparison.OrdinalIgnoreCase) == true;
 
-        return Task.FromResult(isDfeUser);
-    }
+        logger.LogInformation(
+          "DfE user check. OrganisationId: {OrganisationId}. Name: {OrganisationName}. IsDfeUser: {IsDfeUser}.",
+          organisation?.Id,
+          organisation?.Name,
+          isDfeUser);
 
-    private static string? EmailDomain(string? email)
-    {
-        var trimmed = email?.Trim();
-        var at = trimmed?.LastIndexOf('@') ?? -1;
-
-        return at > 0 && at < trimmed!.Length - 1 ? trimmed[(at + 1)..] : null;
+        return isDfeUser;
     }
 }
+
+
+
+//public class DfeUserIdentifier(IUserService userService, ILogger<DfeUserIdentifier> logger) : IDfeUserIdentifier
+//{
+//    public const string DfeNameText = "Department for Education";
+
+//    public async Task<bool> IsDfeUserAsync(ClaimsPrincipal principal)
+//    {
+//        if (!userService.IsAuthenticated(principal))
+//        {
+//            return false;
+//        }
+
+//        var organisation = await userService.GetCurrentOrganisationAsync(principal);
+
+//        var isDfeUser = organisation?.Name?.Contains(DfeNameText, StringComparison.OrdinalIgnoreCase) == true;
+
+//        logger.LogInformation(
+//            "DfE user check. OrganisationId: {OrganisationId}. Name: {OrganisationName}. IsDfeUser: {IsDfeUser}.",
+//            organisation?.Id,
+//            organisation?.Name,
+//            isDfeUser);
+
+//        return isDfeUser;
+//    }
+//}
