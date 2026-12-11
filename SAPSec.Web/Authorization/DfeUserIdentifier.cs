@@ -19,15 +19,15 @@ public class DfeUserIdentifier(
             return Task.FromResult(false);
         }
 
-        var domain = EmailDomain(userService.GetUserEmail(principal));
-        if (domain is null)
-        {
-            return Task.FromResult(false);
-        }
+        var organisation = await userService.GetCurrentOrganisationAsync(principal);
 
-        var isDfeUser = options.Value.EmailDomains
-            .Where(configured => !string.IsNullOrWhiteSpace(configured))
-            .Any(configured => string.Equals(configured.Trim().TrimStart('@'), domain, StringComparison.OrdinalIgnoreCase));
+        //var domain = EmailDomain(userService.GetUserEmail(principal));
+        //if (domain is null)
+        //{
+        //    return Task.FromResult(false);
+        //}
+
+        var isDfeUser = string.Equals(options.Value.OrganisationName?.Trim(), domain, StringComparison.OrdinalIgnoreCase);
 
         return Task.FromResult(isDfeUser);
     }
