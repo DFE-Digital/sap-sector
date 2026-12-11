@@ -127,6 +127,7 @@ public static class DsiAuthenticationExtensions
         options.MetadataAddress = config.MetadataAddress;
         options.NonceCookie.SecurePolicy = CookieSecurePolicy.Always;
         options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.MaxAge = TimeSpan.FromMinutes(config.TokenExpiryMinutes);
     }
 
     private static void ConfigureOpenIdConnectScopes(OpenIdConnectOptions options)
