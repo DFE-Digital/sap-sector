@@ -5,6 +5,7 @@ using SAPSec.Core.Text;
 using SAPSec.Test.Common.AngleSharp;
 using SAPSec.Test.Common.Builders;
 using SAPSec.Test.Common.FluentAssertions;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.Integration.Setup;
 using SAPSec.Web.Constants;
 using System.Net;
@@ -16,16 +17,20 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
     InMemoryRepositoryIntegrationTestFixture fixture,
     ITestOutputHelper outputHelper) : InMemoryRepositoryIntegrationTests(fixture, outputHelper)
 {
+    private static readonly AcademicYearRange Years = SeededAcademicYears.Ks2;
+
     public override Task DisposeAsync()
     {
         Fixture.FeatureFlagService.ClearOverrides(Flags.EnablePrimarySchools);
+        Fixture.FeatureFlagService.ClearOverrides(Flags.EnableKs2ProgressMeasures);
 
         return base.DisposeAsync();
     }
 
     [Fact]
-    public async Task Progress8_MeasureExistsOnPage()
+    public async Task ProgressScoresFlagOff_ShowsNoProgressScoresMessage()
     {
+        Fixture.FeatureFlagService.Override(Flags.EnableKs2ProgressMeasures, false);
         Fixture.EstablishmentRepository.SetupEstablishments(
             Build.Establishment("100001", "Test School 1", x => x.Open().Primary().InLA("001")));
 
@@ -107,7 +112,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "79%", "80%", "81%"],
             ["Similar schools average", "69%", "70%", "71%"],
             ["Local authority schools average", "89%", "90%", "91%"],
@@ -141,7 +146,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "79%", "80%", "81%"],
             ["Similar schools average", "69%", "70%", "71%"],
             ["Local authority schools average", "89%", "90%", "91%"],
@@ -173,7 +178,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-rwm-top-performers-table");
 
         table.ShouldHaveRows(
-            ["Rank", "School", "2024 to 2025"],
+            ["Rank", "School", Years.Current],
             ["1", "Test School 4", "22%"],
             ["2", "Test School 3", "21%"],
             ["3", "Test School 2", "20%"]);
@@ -322,7 +327,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", .. currentSchool],
             ["Similar schools average", .. similarSchools],
             ["Local authority schools average", .. la],
@@ -387,7 +392,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "79%", "80%", "81%"],
             ["Similar schools average", "69%", "70%", "71%"],
             ["Local authority schools average", "89%", "90%", "91%"],
@@ -421,7 +426,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "79%", "80%", "81%"],
             ["Similar schools average", "69%", "70%", "71%"],
             ["Local authority schools average", "89%", "90%", "91%"],
@@ -453,7 +458,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-rwm-top-performers-table");
 
         table.ShouldHaveRows(
-            ["Rank", "School", "2024 to 2025"],
+            ["Rank", "School", Years.Current],
             ["1", "Test School 4", "22%"],
             ["2", "Test School 3", "21%"],
             ["3", "Test School 2", "20%"]);
@@ -602,7 +607,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-rwm-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", .. currentSchool],
             ["Similar schools average", .. similarSchools],
             ["Local authority schools average", .. la],
@@ -667,7 +672,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("reading-score-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "99.4", "100.4", "101.4"],
             ["Similar schools average", "102.2", "103.2", "104.2"],
             ["Local authority schools average", "102.5", "103.5", "104.5"],
@@ -699,7 +704,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("reading-score-top-performers-table");
 
         table.ShouldHaveRows(
-            ["Rank", "School", "2024 to 2025"],
+            ["Rank", "School", Years.Current],
             ["1", "Test School 4", "106.3"],
             ["2", "Test School 2", "104.2"],
             ["3", "Test School 3", "104.2"]);
@@ -843,7 +848,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("maths-score-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "100.4", "101.4", "102.4"],
             ["Similar schools average", "103.2", "104.2", "105.2"],
             ["Local authority schools average", "103.5", "104.5", "105.5"],
@@ -875,7 +880,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("maths-score-top-performers-table");
 
         table.ShouldHaveRows(
-            ["Rank", "School", "2024 to 2025"],
+            ["Rank", "School", Years.Current],
             ["1", "Test School 4", "107.3"],
             ["2", "Test School 2", "105.2"],
             ["3", "Test School 3", "105.2"]);
@@ -1019,7 +1024,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-gps-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "60%", "61%", "62%"],
             ["Similar schools average", "75%", "76%", "77%"],
             ["Local authority schools average", "71%", "72%", "73%"],
@@ -1051,7 +1056,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("expected-gps-top-performers-table");
 
         table.ShouldHaveRows(
-            ["Rank", "School", "2024 to 2025"],
+            ["Rank", "School", Years.Current],
             ["1", "Test School 2", "77%"],
             ["2", "Test School 3", "77%"],
             ["3", "Test School 4", "76%"]);
@@ -1195,7 +1200,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-gps-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Test School 1", "16%", "17%", "18%"],
             ["Similar schools average", "22%", "23%", "24%"],
             ["Local authority schools average", "17%", "18%", "19%"],
@@ -1227,7 +1232,7 @@ public class SchoolKs2PerformanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("higher-gps-top-performers-table");
 
         table.ShouldHaveRows(
-            ["Rank", "School", "2024 to 2025"],
+            ["Rank", "School", Years.Current],
             ["1", "Manor Park Primary Academy", "97%"],
             ["2", "Thoresby Primary School", "97%"],
             ["3", "Montem Academy", "91%"]);

@@ -11,18 +11,30 @@ namespace SAPSec.Web.Services;
 /// <param name="eventSender"></param>
 public class CustomEventService(IHttpContextAccessor httpContextAccessor, IEventSender eventSender) : ICustomEventService
 {
-    public async Task SendCustomEvent(ClickData clickData, string eventName)
+    public async Task SendCustomEvent(EventData eventData, string eventName)
     {
         var customEvent = eventSender.CreateEvent(eventName);
-        customEvent.AddData(clickData.Text, clickData.Url);
+
+        switch (eventData.EventType)
+        {
+            case EventType.LinkClick:
+                customEvent.AddData("link_text", eventData.LinkText ?? string.Empty);
+                customEvent.AddData("link_url", eventData.LinkUrl ?? string.Empty);
+                break;
+            case EventType.DetailsClick:
+                customEvent.AddData("section_name", eventData.DetailsSectionName ?? string.Empty);
+                customEvent.AddData("details_label", eventData.DetailsSectionLabel ?? string.Empty);
+                customEvent.AddData("interaction_type", eventData.DetailsInteractionType ?? string.Empty);
+                break;
+            default:
+                throw new ArgumentException($"Unknown event type: {eventData.EventType}");
+        }
 
         await eventSender.SendEventAsync(customEvent);
 
-
-        //Ignore the web request event for this custom event to avoid creating a duplicate entry in Big Query
+        // Ignore the web request event for this custom event to avoid creating a duplicate entry in Big Query
         httpContextAccessor?.HttpContext?.IgnoreWebRequestEvent();
     }
-
 
     public async Task IgnoreWebRequestEvent()
     {

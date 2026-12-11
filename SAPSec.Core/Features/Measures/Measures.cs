@@ -261,6 +261,67 @@ public static class Measures
                 }
             }
         }
+
+        public static class Ks2Progress
+        {
+            public const string Key = "progress";
+            public const string Name = "Progress scores in reading, writing and maths";
+
+            public static class Filters
+            {
+                public static class Subject
+                {
+                    public const string Key = $"{Ks2Progress.Key}-subject";
+                    public const string Name = "Subject";
+
+                    public static class Values
+                    {
+                        public const string Reading = "r";
+                        public const string Writing = "w";
+                        public const string Maths = "m";
+
+                        public static readonly FilterValueDefinition[] AllValues = [
+                            new(Reading, "Reading"),
+                            new(Writing, "Writing"),
+                            new(Maths, "Maths"),
+                        ];
+                    }
+                }
+
+                public static class PupilCharacteristic
+                {
+                    public const string Key = $"{Ks2Progress.Key}-characteristic";
+                    public const string Name = "Pupil characteristic";
+
+                    public static class Values
+                    {
+                        public const string AllPupils = "tot";
+                        public const string Boys = "boy";
+                        public const string Girls = "grl";
+                        public const string Disadvantaged = "dis";
+                        public const string NonDisadvantaged = "ndi";
+                        public const string Eal = "eal";
+                        public const string NonMobile = "nmo";
+                        public const string HighPriorAttainment = "hpa";
+                        public const string MediumPriorAttainment = "mpa";
+                        public const string LowPriorAttainment = "lpa";
+
+                        public static readonly FilterValueDefinition[] AllValues = [
+                            new(AllPupils, "All pupils"),
+                            new(Boys, "Boys"),
+                            new(Girls, "Girls"),
+                            new(Disadvantaged, "Disadvantaged pupils"),
+                            new(NonDisadvantaged, "Non-disadvantaged pupils"),
+                            new(Eal, "English as an additional language"),
+                            new(NonMobile, "Non-mobile pupils"),
+                            new(HighPriorAttainment, "Pupils with high prior attainment"),
+                            new(MediumPriorAttainment, "Pupils with medium prior attainment"),
+                            new(LowPriorAttainment, "Pupils with low prior attainment"),
+                        ];
+                    }
+                }
+            }
+        }
     }
 
     public static class Secondary

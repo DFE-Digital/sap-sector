@@ -2,6 +2,7 @@
 using Microsoft.Playwright;
 using SAPSec.Test.Common.FluentAssertions;
 using SAPSec.Test.Common.Playwright;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.EndToEnd.Setup;
 using SAPSec.Web.Constants;
 using Xunit;
@@ -12,6 +13,8 @@ namespace SAPSec.Test.EndToEnd.Primary;
 public class ComparisonKs2PerformanceMeasuresPageEndToEndTests(EndToEndTestsFixture fixture)
     : EndToEndTests(fixture)
 {
+    private static readonly AcademicYearRange Years = SeededAcademicYears.Ks2;
+
     private const string MeetingExpectedStandardHeaderText = "Meeting expected standard in reading, writing and maths";
     private const string AchievedHigherStandardHeaderText = "Achieved a higher standard in reading, writing and maths";
     private const string ReadingScaledScoreHeaderText = "Average scaled score in reading";
@@ -278,7 +281,7 @@ public class ComparisonKs2PerformanceMeasuresPageEndToEndTests(EndToEndTestsFixt
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = panel.Locator("[data-content-toggle-name=\"2024 to 2025\"]");
+        var currentYearPanel = panel.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = panel.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -290,7 +293,7 @@ public class ComparisonKs2PerformanceMeasuresPageEndToEndTests(EndToEndTestsFixt
 
         await Expect(currentYearPanel).ToBeHiddenAsync();
         await Expect(yearByYearPanel).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2024 to 2025 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
