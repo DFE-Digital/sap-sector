@@ -10,5 +10,5 @@ public class DfeUserOptions
     /// <summary>
     /// The name of the organisation that identifies DfE staff (e.g. "Department for Education").
     /// </summary>
-    public string OrganisationName { get; set; };
+    public string OrganisationName { get; set; } = default!;
 }

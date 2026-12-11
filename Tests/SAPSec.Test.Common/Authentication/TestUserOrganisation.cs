@@ -17,13 +17,7 @@ public class TestUserOrganisation
 
     public const string DefaultName = "Test Organisation";
 
-    public const string DfeEmailDomain = "education.gov.uk";
-
-    public const string DfeEmail = "test.user@" + DfeEmailDomain;
-
-    public const string NonDfeEmail = "test.user@example.com";
-
-    public const string DefaultEmail = DfeEmail;
+    public const string DfeOrganisation = "Department for Education";
 
     public string CategoryId { get; set; } = DefaultCategoryId;
 
@@ -33,14 +27,11 @@ public class TestUserOrganisation
 
     public string Name { get; set; } = DefaultName;
 
-    public string Email { get; set; } = DefaultEmail;
-
     public void Reset()
     {
         CategoryId = DefaultCategoryId;
         Urn = DefaultUrn;
         Phase = DefaultPhase;
         Name = DefaultName;
-        Email = DefaultEmail;
     }
 }

@@ -11,8 +11,7 @@ namespace SAPSec.Web.Authorization;
 /// </summary>
 public class DfeUserIdentifier(
     IUserService userService,
-    IOptions<DfeUserOptions> options,
-    ILogger<DfeUserIdentifier> logger) : IDfeUserIdentifier
+    IOptions<DfeUserOptions> options) : IDfeUserIdentifier
 {
     public async Task<bool> IsDfeUserAsync(ClaimsPrincipal principal)
     {
@@ -24,12 +23,6 @@ public class DfeUserIdentifier(
         var organisation = await userService.GetCurrentOrganisationAsync(principal);
 
         var isDfeUser = organisation?.Name?.Contains(options.Value.OrganisationName, StringComparison.OrdinalIgnoreCase) == true;
-
-        logger.LogInformation(
-          "DfE user check. OrganisationId: {OrganisationId}. Name: {OrganisationName}. IsDfeUser: {IsDfeUser}.",
-          organisation?.Id,
-          organisation?.Name,
-          isDfeUser);
 
         return isDfeUser;
     }
