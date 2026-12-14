@@ -18,7 +18,7 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     public Task InitializeAsync()
     {
         fixture.TestUser.CategoryId = OrganisationCategoryIds.Establishment;
-        fixture.TestUser.Email = TestUserOrganisation.NonDfeEmail;
+        fixture.TestUser.Name = TestUserOrganisation.NonDfeOrganisation;
         fixture.TestUser.Urn = OwnUrn;
         return Task.CompletedTask;
     }
@@ -52,10 +52,10 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     }
 
     [Fact]
-    public async Task FindASchool_AsSchoolUserWithDfeEmail_IsAvailable()
+    public async Task FindASchool_AsSchoolUserWithDfeOrganisationName_IsAvailable()
     {
-        // DfE staff are recognised by email, so signing in for a school does not take Find a school away.
-        fixture.TestUser.Email = TestUserOrganisation.DfeEmail;
+        // DfE staff are recognised by organisation name, so signing in for a school does not take Find a school away.
+        fixture.TestUser.Name = TestUserOrganisation.DfeOrganisation;
 
         var response = await fixture.NonRedirectingClient.GetAsync(Routes.FindASchool());
 
@@ -210,10 +210,10 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     }
 
     [Fact]
-    public async Task AnotherSchool_AsSchoolUserWithDfeEmail_IsAvailable()
+    public async Task AnotherSchool_AsSchoolUserWithDfeOrganisationName_IsAvailable()
     {
         // A DfE user who signed in for a school can open the schools they find through Find a school.
-        fixture.TestUser.Email = TestUserOrganisation.DfeEmail;
+        fixture.TestUser.Name = TestUserOrganisation.DfeOrganisation;
 
         var overview = await fixture.NonRedirectingClient.GetAsync(Routes.SecondarySchool(OtherUrn).Overview);
         var similarSchools = await fixture.NonRedirectingClient.GetAsync(Routes.SecondarySchool(OtherUrn).ViewSimilarSchools);
@@ -427,7 +427,7 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     {
         fixture.TestUser.Reset();
         fixture.TestUser.CategoryId = categoryId;
-        fixture.TestUser.Email = TestUserOrganisation.NonDfeEmail;
+        fixture.TestUser.Name = TestUserOrganisation.NonDfeOrganisation;
     }
 
     private static string ServiceNameHref(string content) =>

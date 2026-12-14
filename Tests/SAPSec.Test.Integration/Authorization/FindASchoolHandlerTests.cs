@@ -20,7 +20,7 @@ public class FindASchoolHandlerTests
     public async Task DfeUser_WithRestrictionsOn_CanUseFindASchool(string categoryId)
     {
         _testUser.CategoryId = categoryId;
-        _testUser.Email = TestUserOrganisation.DfeEmail;
+        _testUser.Name = TestUserOrganisation.DfeOrganisation;
 
         var context = await HandleAsync(authenticated: true);
 
@@ -35,7 +35,7 @@ public class FindASchoolHandlerTests
     public async Task NonDfeUser_WithRestrictionsOn_CannotUseFindASchool(string categoryId)
     {
         _testUser.CategoryId = categoryId;
-        _testUser.Email = TestUserOrganisation.NonDfeEmail;
+        _testUser.Name = TestUserOrganisation.NonDfeOrganisation;
 
         var context = await HandleAsync(authenticated: true);
 
@@ -43,12 +43,11 @@ public class FindASchoolHandlerTests
     }
 
     [Fact]
-    public async Task UserWithDfeEmail_SignedInAsASchool_CanUseFindASchool()
+    public async Task UserWithDfeOrganisationName_SignedInAsASchool_CanUseFindASchool()
     {
-        // DfE staff are recognised by their email address, whatever organisation they sign in as.
+        // DfE staff are recognised by their organisation name, whatever school they sign in for.
         _testUser.CategoryId = OrganisationCategoryIds.Establishment;
-        _testUser.Name = "Wetherby High School";
-        _testUser.Email = TestUserOrganisation.DfeEmail;
+        _testUser.Name = TestUserOrganisation.DfeOrganisation;
 
         var context = await HandleAsync(authenticated: true);
 
@@ -59,7 +58,6 @@ public class FindASchoolHandlerTests
     public async Task NonDfeUser_WithRestrictionsOff_CanUseFindASchool()
     {
         _restrictionsEnabled = false;
-        _testUser.Email = TestUserOrganisation.NonDfeEmail;
 
         var context = await HandleAsync(authenticated: true);
 
@@ -89,7 +87,7 @@ public class FindASchoolHandlerTests
         var handler = new FindASchoolHandler(
             userService,
             new FixedFeatureFlagService(enabled: !_restrictionsEnabled),
-            new DfeUserIdentifier(userService, Options.Create(new DfeUserOptions { EmailDomains = [TestUserOrganisation.DfeEmailDomain] })));
+            new DfeUserIdentifier(userService, Options.Create(new DfeUserOptions { OrganisationName = TestUserOrganisation.DfeOrganisation })));
 
         await handler.HandleAsync(context);
 

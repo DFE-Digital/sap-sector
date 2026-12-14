@@ -19,7 +19,7 @@ public class SchoolAccessHandlerTests
     {
         CategoryId = OrganisationCategoryIds.Establishment,
         Urn = OwnUrn,
-        Email = TestUserOrganisation.NonDfeEmail
+        Name = TestUserOrganisation.NonDfeOrganisation
     };
 
     private bool _restrictionsEnabled = true;
@@ -91,7 +91,7 @@ public class SchoolAccessHandlerTests
     [InlineData(OrganisationCategoryIds.LocalAuthority)]
     public async Task DfeUser_WithRestrictionsOn_CanOpenAnySchool(string categoryId)
     {
-        // DfE staff are recognised by email, so signing in for a school does not limit them to that school.
+        // DfE staff are recognised by organisation name, so signing in for a school does not limit them to that school.
         _testUser.CategoryId = categoryId;
         _testUser.Name = TestUserOrganisation.DfeOrganisation;
         var context = CreateContext(HttpContextWithUrn("108088"));

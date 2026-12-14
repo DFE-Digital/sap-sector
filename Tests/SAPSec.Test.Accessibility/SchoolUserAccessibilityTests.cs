@@ -24,7 +24,7 @@ public class SchoolUserAccessibilityTests(AccessibilityTestsFixture fixture) : A
     {
         await base.InitializeAsync();
         Fixture.TestUser.CategoryId = OrganisationCategoryIds.Establishment;
-        Fixture.TestUser.Email = TestUserOrganisation.NonDfeEmail;
+        Fixture.TestUser.Name = TestUserOrganisation.NonDfeOrganisation;
     }
 
     public override async Task DisposeAsync()
