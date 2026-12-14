@@ -6,6 +6,7 @@ using SAPSec.Core.Features.SchoolDetails;
 using SAPSec.Data.Dto.RiseResources;
 using SAPSec.Test.Common.AngleSharp;
 using SAPSec.Test.Common.Builders;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.Integration.Setup;
 using SAPSec.Web.Constants;
 using System.Net;
@@ -17,12 +18,15 @@ public class SchoolPagesIntegrationTests(
     InMemoryRepositoryIntegrationTestFixture fixture,
     ITestOutputHelper outputHelper) : InMemoryRepositoryIntegrationTests(fixture, outputHelper)
 {
+    private static readonly AcademicYearRange AttendanceYears = SeededAcademicYears.Attendance;
+
     private const string Urn = "100001";
 
     public override Task DisposeAsync()
     {
         Fixture.FeatureFlagService.ClearOverrides(Flags.EnableAllThroughSchools);
         Fixture.FeatureFlagService.ClearOverrides(Flags.EnableRiseResources);
+        Fixture.FeatureFlagService.ClearOverrides(Flags.EnableKs2ProgressMeasures);
 
         return base.DisposeAsync();
     }
@@ -243,6 +247,7 @@ public class SchoolPagesIntegrationTests(
     public async Task ViewSimilarSchoolsPage_PrimaryTab_ShowsPrimarySimilarSchoolsList()
     {
         SetupAllThroughSchoolWithPrimarySimilarSchools();
+        Fixture.FeatureFlagService.Override(Flags.EnableKs2ProgressMeasures, false);
 
         var page = await Fixture.RequestPageAsync(Routes.AllThroughSchool(Urn).ViewSimilarSchools);
 
@@ -266,9 +271,33 @@ public class SchoolPagesIntegrationTests(
     }
 
     [Fact]
+    public async Task ViewSimilarSchoolsPage_PrimaryTab_ProgressFlagOn_DefaultsToProgressScoreInReading()
+    {
+        SetupAllThroughSchoolWithPrimarySimilarSchools(count: 3);
+        Fixture.FeatureFlagService.Override(Flags.EnableKs2ProgressMeasures, true);
+        Fixture.Ks2PerformanceRepository.SetupEstablishmentPerformance(
+            Build.Ks2Performance.Establishment("100002", x => x.WithProgress("Reading", "-0.5")),
+            Build.Ks2Performance.Establishment("100003", x => x.WithProgress("Reading", "3.1")),
+            Build.Ks2Performance.Establishment("100004", x => x.WithProgress("Reading", "")));
+
+        var page = await Fixture.RequestPageAsync(Routes.AllThroughSchool(Urn).ViewSimilarSchools);
+
+        page.QuerySelectorAll("#sort-by option").Select(o => o.TextContent.Trim()).Take(3)
+            .Should().Equal("Progress score in reading", "Progress score in writing", "Progress score in maths");
+        page.QuerySelector("#sort-by option[selected]")!.TextContent.Trim().Should().Be("Progress score in reading");
+
+        var results = page.ElementWithTestIdShouldExist("primary-similar-schools-list").QuerySelectorAll(".app-school-result").ToArray();
+        results.Select(r => r.QuerySelector("a")!.TextContent.Trim())
+            .Should().Equal("Similar School 02", "Similar School 01", "Similar School 03");
+        results[0].TextContent.Should().Contain("Progress score in reading: 3.1");
+        results[2].TextContent.Should().Contain("Progress score in reading: No available data");
+    }
+
+    [Fact]
     public async Task ViewSimilarSchoolsPage_PrimaryTab_ShowsPaginationForPrimarySimilarSchools()
     {
         SetupAllThroughSchoolWithPrimarySimilarSchools();
+        Fixture.FeatureFlagService.Override(Flags.EnableKs2ProgressMeasures, false);
 
         var page = await Fixture.RequestPageAsync(Routes.AllThroughSchool(Urn).ViewSimilarSchools);
 
@@ -317,6 +346,7 @@ public class SchoolPagesIntegrationTests(
         page.ElementWithTestIdShouldExist("secondary-similar-schools-filter");
         page.QuerySelector(".app-similar-schools-sort label")!.TextContent.Trim().Should().Be("Sort by");
         page.QuerySelector("#sort-by option[selected]")!.TextContent.Trim().Should().Be("Attainment 8");
+        page.QuerySelector("#sort-by")!.TextContent.Should().NotContain("Progress score");
         page.QuerySelector("#similar-schools-results-count")!.TextContent.Trim()
             .Should().Be("Showing 1-10 of 50 similar schools");
         page.QuerySelector("#toggleViewLink")!.TextContent.Trim().Should().Contain("View on map");
@@ -639,7 +669,7 @@ public class SchoolPagesIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("absence-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", AttendanceYears.Previous2, AttendanceYears.Previous, AttendanceYears.Current],
             ["Test School 1", "6.89%", "6.90%", "6.91%"],
             ["Test School 2", "5.10%", "5.11%", "5.12%"],
             ["Primary schools in England average", "4.81%", "4.82%", "4.83%"]);
@@ -664,7 +694,7 @@ public class SchoolPagesIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("absence-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", AttendanceYears.Previous2, AttendanceYears.Previous, AttendanceYears.Current],
             ["Test School 1", "6.89%", "6.90%", "6.91%"],
             ["Test School 2", "5.10%", "5.11%", "5.12%"],
             ["Secondary schools in England average", "4.81%", "4.82%", "4.83%"]);

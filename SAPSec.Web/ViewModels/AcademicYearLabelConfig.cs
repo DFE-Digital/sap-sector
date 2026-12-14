@@ -2,7 +2,7 @@ namespace SAPSec.Web.ViewModels;
 
 public static class AcademicYearLabelConfig
 {
-    public static readonly string[] YearByYear = ["2022 to 2023", "2023 to 2024", "2024 to 2025"];
+    public static readonly string[] YearByYear = ["2023 to 2024", "2024 to 2025", "2025 to 2026"];
     public static readonly string[] YearByYearLatest = ["2023 to 2024", "2024 to 2025", "2025 to 2026"];
     public static readonly string[] AttendanceYearByYear = ["2021 to 2022", "2022 to 2023", "2023 to 2024"];
     public static readonly string[] DestinationsYearByYear = ["2021 to 2022", "2022 to 2023", "2023 to 2024"];

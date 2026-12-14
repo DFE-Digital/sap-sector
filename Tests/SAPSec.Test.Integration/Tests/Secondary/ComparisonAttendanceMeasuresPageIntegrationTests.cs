@@ -4,6 +4,7 @@ using SAPSec.Core.Text;
 using SAPSec.Test.Common.AngleSharp;
 using SAPSec.Test.Common.Builders;
 using SAPSec.Test.Common.FluentAssertions;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.Integration.Setup;
 using SAPSec.Web.Constants;
 using System.Net;
@@ -15,6 +16,8 @@ public class ComparisonAttendanceMeasuresPageIntegrationTests(
     InMemoryRepositoryIntegrationTestFixture fixture,
     ITestOutputHelper outputHelper) : InMemoryRepositoryIntegrationTests(fixture, outputHelper)
 {
+    private static readonly AcademicYearRange Years = SeededAcademicYears.Attendance;
+
     [Fact]
     public async Task NonExistentCurrentSchoolUrn_ReturnsNotFound()
     {
@@ -111,7 +114,7 @@ public class ComparisonAttendanceMeasuresPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("absence-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "7.91%", "8.05%", "8.00%"],
             ["Comparator School", "6.30%", "6.20%", "6.10%"],
             ["Schools in England average", "5.45%", "6.90%", "6.10%"]);
@@ -152,7 +155,7 @@ public class ComparisonAttendanceMeasuresPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("absence-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2022 to 2023", "2023 to 2024", "2024 to 2025"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "8.20%", "1.24%", "2.27%"],
             ["Comparator School", "1.40%", "1.30%", "1.24%"],
             ["Schools in England average", "2.20%", "2.24%", "3.20%"]);

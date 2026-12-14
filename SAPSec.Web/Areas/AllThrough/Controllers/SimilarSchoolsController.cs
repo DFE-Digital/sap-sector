@@ -56,7 +56,8 @@ public class SimilarSchoolsController(
                 urn,
                 filterBy,
                 sortBy,
-                page));
+                page,
+                IncludeProgressScores: await featureFlagService.IsEnabledAsync(Flags.EnableKs2ProgressMeasures)));
 
             primarySimilarSchools = SimilarSchoolsPageViewModel.Build(
                 "primary",

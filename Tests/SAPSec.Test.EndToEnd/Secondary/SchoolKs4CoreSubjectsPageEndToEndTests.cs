@@ -2,6 +2,7 @@
 using Microsoft.Playwright;
 using SAPSec.Test.Common.FluentAssertions;
 using SAPSec.Test.Common.Playwright;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.EndToEnd.Setup;
 using SAPSec.Web.Constants;
 using System.Text.RegularExpressions;
@@ -13,6 +14,8 @@ namespace SAPSec.Test.EndToEnd.Secondary;
 public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture)
     : EndToEndTests(fixture)
 {
+    private static readonly AcademicYearRange Years = SeededAcademicYears.Ks4;
+
     private const string UrlPattern = @"\d{6}";
     private const string EnglishLanguageHeaderText = "English language";
     private const string EnglishLiteratureHeaderText = "English literature";
@@ -44,7 +47,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = section.Locator("[data-content-toggle-name=\"2025 to 2026\"]");
+        var currentYearPanel = section.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = section.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -61,7 +64,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         await Expect(yearByYearPanel).ToBeVisibleAsync();
 
         await Expect(toggleButton).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2025 to 2026 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
@@ -82,7 +85,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");
@@ -113,13 +116,13 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var previous2 = await table.GetTableColumnAsync("2023 to 2024");
+        var previous2 = await table.GetTableColumnAsync(Years.Previous2);
         await Expect(previous2).ToBePercentageValuesHavingCount(4);
 
-        var previous = await table.GetTableColumnAsync("2024 to 2025");
+        var previous = await table.GetTableColumnAsync(Years.Previous);
         await Expect(previous).ToBePercentageValuesHavingCount(4);
 
-        var current = await table.GetTableColumnAsync("2025 to 2026");
+        var current = await table.GetTableColumnAsync(Years.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 
@@ -191,7 +194,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = section.Locator("[data-content-toggle-name=\"2025 to 2026\"]");
+        var currentYearPanel = section.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = section.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -208,7 +211,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         await Expect(yearByYearPanel).ToBeVisibleAsync();
 
         await Expect(toggleButton).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2025 to 2026 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
@@ -229,7 +232,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");
@@ -260,13 +263,13 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var previous2 = await table.GetTableColumnAsync("2023 to 2024");
+        var previous2 = await table.GetTableColumnAsync(Years.Previous2);
         await Expect(previous2).ToBePercentageValuesHavingCount(4);
 
-        var previous = await table.GetTableColumnAsync("2024 to 2025");
+        var previous = await table.GetTableColumnAsync(Years.Previous);
         await Expect(previous).ToBePercentageValuesHavingCount(4);
 
-        var current = await table.GetTableColumnAsync("2025 to 2026");
+        var current = await table.GetTableColumnAsync(Years.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 
@@ -302,7 +305,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = section.Locator("[data-content-toggle-name=\"2025 to 2026\"]");
+        var currentYearPanel = section.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = section.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -319,7 +322,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         await Expect(yearByYearPanel).ToBeVisibleAsync();
 
         await Expect(toggleButton).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2025 to 2026 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
@@ -340,7 +343,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");
@@ -371,13 +374,13 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var previous2 = await table.GetTableColumnAsync("2023 to 2024");
+        var previous2 = await table.GetTableColumnAsync(Years.Previous2);
         await Expect(previous2).ToBePercentageValuesHavingCount(4);
 
-        var previous = await table.GetTableColumnAsync("2024 to 2025");
+        var previous = await table.GetTableColumnAsync(Years.Previous);
         await Expect(previous).ToBePercentageValuesHavingCount(4);
 
-        var current = await table.GetTableColumnAsync("2025 to 2026");
+        var current = await table.GetTableColumnAsync(Years.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 
@@ -413,7 +416,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = section.Locator("[data-content-toggle-name=\"2025 to 2026\"]");
+        var currentYearPanel = section.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = section.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -430,7 +433,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         await Expect(yearByYearPanel).ToBeVisibleAsync();
 
         await Expect(toggleButton).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2025 to 2026 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
@@ -451,7 +454,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");
@@ -482,13 +485,13 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var previous2 = await table.GetTableColumnAsync("2023 to 2024");
+        var previous2 = await table.GetTableColumnAsync(Years.Previous2);
         await Expect(previous2).ToBePercentageValuesHavingCount(4);
 
-        var previous = await table.GetTableColumnAsync("2024 to 2025");
+        var previous = await table.GetTableColumnAsync(Years.Previous);
         await Expect(previous).ToBePercentageValuesHavingCount(4);
 
-        var current = await table.GetTableColumnAsync("2025 to 2026");
+        var current = await table.GetTableColumnAsync(Years.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 
@@ -524,7 +527,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = section.Locator("[data-content-toggle-name=\"2025 to 2026\"]");
+        var currentYearPanel = section.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = section.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -541,7 +544,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         await Expect(yearByYearPanel).ToBeVisibleAsync();
 
         await Expect(toggleButton).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2025 to 2026 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
@@ -562,7 +565,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");
@@ -593,13 +596,13 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var previous2 = await table.GetTableColumnAsync("2023 to 2024");
+        var previous2 = await table.GetTableColumnAsync(Years.Previous2);
         await Expect(previous2).ToBePercentageValuesHavingCount(4);
 
-        var previous = await table.GetTableColumnAsync("2024 to 2025");
+        var previous = await table.GetTableColumnAsync(Years.Previous);
         await Expect(previous).ToBePercentageValuesHavingCount(4);
 
-        var current = await table.GetTableColumnAsync("2025 to 2026");
+        var current = await table.GetTableColumnAsync(Years.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 
@@ -671,7 +674,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = section.Locator("[data-content-toggle-name=\"2025 to 2026\"]");
+        var currentYearPanel = section.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = section.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -688,7 +691,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         await Expect(yearByYearPanel).ToBeVisibleAsync();
 
         await Expect(toggleButton).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2025 to 2026 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
@@ -709,7 +712,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");
@@ -740,13 +743,13 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var previous2 = await table.GetTableColumnAsync("2023 to 2024");
+        var previous2 = await table.GetTableColumnAsync(Years.Previous2);
         await Expect(previous2).ToBePercentageValuesHavingCount(4);
 
-        var previous = await table.GetTableColumnAsync("2024 to 2025");
+        var previous = await table.GetTableColumnAsync(Years.Previous);
         await Expect(previous).ToBePercentageValuesHavingCount(4);
 
-        var current = await table.GetTableColumnAsync("2025 to 2026");
+        var current = await table.GetTableColumnAsync(Years.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 
@@ -782,7 +785,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
 
         await section.GetByRole(AriaRole.Tab, new() { Name = "Charts" }).ClickAsync();
 
-        var currentYearPanel = section.Locator("[data-content-toggle-name=\"2025 to 2026\"]");
+        var currentYearPanel = section.Locator($"[data-content-toggle-name=\"{Years.Current}\"]");
         var yearByYearPanel = section.Locator("[data-content-toggle-name=\"Year by year\"]");
         var toggleButton = section.Locator(".app-content-toggle__header button[type=\"button\"]");
 
@@ -799,7 +802,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         await Expect(yearByYearPanel).ToBeVisibleAsync();
 
         await Expect(toggleButton).ToBeVisibleAsync();
-        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", "Show 2025 to 2026 bar graph");
+        await Expect(toggleButton).ToHaveAttributeAsync("aria-label", $"Show {Years.Current} bar graph");
 
         await toggleButton.ClickAsync();
 
@@ -820,7 +823,7 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var values = await table.GetTableColumnAsync("2025 to 2026");
+        var values = await table.GetTableColumnAsync(Years.Current);
         await Expect(values).ToBePercentageValuesHavingCount(3);
 
         var schools = await table.GetTableColumnAsync("School");
@@ -851,13 +854,13 @@ public class SchoolKs4CoreSubjectsPageEndToEndTests(EndToEndTestsFixture fixture
         var table = section.GetByRole(AriaRole.Table);
         await Expect(table).ToBeVisibleAsync();
 
-        var previous2 = await table.GetTableColumnAsync("2023 to 2024");
+        var previous2 = await table.GetTableColumnAsync(Years.Previous2);
         await Expect(previous2).ToBePercentageValuesHavingCount(4);
 
-        var previous = await table.GetTableColumnAsync("2024 to 2025");
+        var previous = await table.GetTableColumnAsync(Years.Previous);
         await Expect(previous).ToBePercentageValuesHavingCount(4);
 
-        var current = await table.GetTableColumnAsync("2025 to 2026");
+        var current = await table.GetTableColumnAsync(Years.Current);
         await Expect(current).ToBePercentageValuesHavingCount(4);
     }
 

@@ -4,6 +4,7 @@ using SAPSec.Core.Text;
 using SAPSec.Test.Common.AngleSharp;
 using SAPSec.Test.Common.Builders;
 using SAPSec.Test.Common.FluentAssertions;
+using SAPSec.Test.Common.TestData;
 using SAPSec.Test.Integration.Setup;
 using SAPSec.Web.Constants;
 using System.Net;
@@ -15,6 +16,8 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
     InMemoryRepositoryIntegrationTestFixture fixture,
     ITestOutputHelper outputHelper) : InMemoryRepositoryIntegrationTests(fixture, outputHelper)
 {
+    private static readonly AcademicYearRange Years = SeededAcademicYears.Ks4;
+
     [Fact]
     public async Task NonExistentCurrentSchoolUrn_ReturnsNotFound()
     {
@@ -105,7 +108,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("eng-lang-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -133,7 +136,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("eng-lang-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -232,7 +235,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("eng-lang-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchools],
             ["Schools in England average", .. england]);
@@ -295,7 +298,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("eng-lit-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -323,7 +326,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("eng-lit-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -438,7 +441,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("eng-lit-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchools],
             ["Schools in England average", .. england]);
@@ -498,7 +501,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("maths-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -526,7 +529,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("maths-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -640,7 +643,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("maths-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchools],
             ["Schools in England average", .. england]);
@@ -700,7 +703,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("comb-sci-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -728,7 +731,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("comb-sci-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -843,7 +846,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("comb-sci-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchools],
             ["Schools in England average", .. england]);
@@ -904,7 +907,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("bio-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -933,7 +936,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("bio-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -1047,7 +1050,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("bio-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchools],
             ["Schools in England average", .. england]);
@@ -1107,7 +1110,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("chem-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -1135,7 +1138,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("chem-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -1249,7 +1252,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("chem-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchools],
             ["Schools in England average", .. england]);
@@ -1309,7 +1312,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("phys-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -1337,7 +1340,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = page.ElementWithTestIdShouldExist<IHtmlTableElement>("phys-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", "79%", "80%", "81%"],
             ["Comparator School", "69%", "70%", "71%"],
             ["Schools in England average", "99%", "100%", "101%"]);
@@ -1451,7 +1454,7 @@ public class ComparisonKs4CoreSubjectsPageIntegrationTests(
         var table = newPage.ElementWithTestIdShouldExist<IHtmlTableElement>("phys-table-view-table");
 
         table.ShouldHaveRows(
-            ["School(s)", "2023 to 2024", "2024 to 2025", "2025 to 2026"],
+            ["School(s)", Years.Previous2, Years.Previous, Years.Current],
             ["Current School", .. currentSchool],
             ["Comparator School", .. similarSchools],
             ["Schools in England average", .. england]);
