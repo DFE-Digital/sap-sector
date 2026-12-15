@@ -5287,5 +5287,5 @@ SimilarSchools,,NumberOfPupils,,,,,Similar Schools,,,SecondaryValues,,,,2026_10_
 SimilarSchools,,PercentageStatementOrEHP,,,,,Similar Schools,,,SecondaryValues,,,,2026_10_15_matched_secondary_schools_data,percent_statement_or_ehp,string,,urn,,,,,,,,,,,,,,,,,,,No,,,,
 SimilarSchools,,Att8Scr,,,,,Similar Schools,,,SecondaryValues,,,,2026_10_15_matched_secondary_schools_data,ks4_outcome_a8,string,,urn,,,,,,,,,,,,,,,,,,,No,,,,
 ,,,Establishment Emails ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Establishment,,URN,,,,,GIAS,,,Email,,,,school-email-addresses-12-10-2026,URN,string,,URN,,,,,,,,,,,,,,,,,,,No,,,,
-Establishment,,MainEmail,,,,,GIAS,,,Email,,,,school-email-addresses-12-10-2026,MainEmail,string,,URN,,,,,,,,,,,,,,,,,,,No,,,,
+Establishment,,URN,,,,,GIAS,,,Email,,,,school-email-addresses-14-12-2026,URN,string,,URN,,,,,,,,,,,,,,,,,,,No,,,,
+Establishment,,MainEmail,,,,,GIAS,,,Email,,,,school-email-addresses-14-12-2026,MainEmail,string,,URN,,,,,,,,,,,,,,,,,,,No,,,,

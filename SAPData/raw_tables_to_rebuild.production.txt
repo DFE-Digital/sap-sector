@@ -5,7 +5,7 @@
 edubasealldataYYYYmmDD
 links_edubasealldataYYYYmmDD
 grouplinks_edubaseallacademiesandfreeYYYYmmDD
-school-email-addresses-24-08-2026
+school-email-addresses-14-12-2026
 
 # KS2 sources
 ccss_ks2_r_school_attainment_data_2026
