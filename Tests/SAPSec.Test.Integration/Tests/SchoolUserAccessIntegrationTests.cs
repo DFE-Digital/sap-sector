@@ -383,7 +383,7 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     }
 
     [Fact]
-    public async Task ServiceName_WhenFindASchoolIsEnabled_LinksToFindASchool_ForEveryone()
+    public async Task ServiceName_WhenFindASchoolIsEnabled_StillLinksToUserHome_ForEveryone()
     {
         fixture.FeatureFlagService.Override(Flags.EnableFindASchool, true);
 
@@ -391,8 +391,8 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
         fixture.TestUser.Reset();
         var otherUser = await fixture.Client.GetStringAsync(SchoolOverviewPath);
 
-        ServiceNameHref(schoolUser).Should().Be(Routes.FindASchool());
-        ServiceNameHref(otherUser).Should().Be(Routes.FindASchool());
+        ServiceNameHref(schoolUser).Should().Be(Routes.Home);
+        ServiceNameHref(otherUser).Should().Be(Routes.Home);
     }
 
     [Fact]
