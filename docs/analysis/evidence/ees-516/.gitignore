@@ -1,0 +1,6 @@
+node_modules/
+results.json
+counts-*.json
+run.log
+SIP1SECTOR-516.zip
+local-only/
