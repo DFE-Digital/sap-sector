@@ -3,9 +3,10 @@ using SAPSec.Core.Authentication;
 namespace SAPSec.Test.Common.Authentication;
 
 /// <summary>
-/// The organisation the test user is signed in as, and their email address. Defaults to a DfE email in a
+/// The organisation the test user is signed in as. Defaults to the DfE organisation in a
 /// non-school category so existing journeys that rely on "Find a school" keep working; school-user tests switch it
-/// to <see cref="OrganisationCategoryIds.Establishment"/> with a non-DfE email.
+/// to <see cref="OrganisationCategoryIds.Establishment"/> with <see cref="NonDfeOrganisation"/>. DfE staff are
+/// recognised by the organisation name (<see cref="DfeOrganisation"/>), not by their email address.
 /// </summary>
 public class TestUserOrganisation
 {
@@ -15,15 +16,11 @@ public class TestUserOrganisation
 
     public const string DefaultPhase = "Primary";
 
-    public const string DefaultName = "Test Organisation";
+    public const string DfeOrganisation = "Department for Education";
 
-    public const string DfeEmailDomain = "education.gov.uk";
+    public const string NonDfeOrganisation = "Test Organisation";
 
-    public const string DfeEmail = "test.user@" + DfeEmailDomain;
-
-    public const string NonDfeEmail = "test.user@example.com";
-
-    public const string DefaultEmail = DfeEmail;
+    public const string DefaultName = DfeOrganisation;
 
     public string CategoryId { get; set; } = DefaultCategoryId;
 
@@ -33,14 +30,11 @@ public class TestUserOrganisation
 
     public string Name { get; set; } = DefaultName;
 
-    public string Email { get; set; } = DefaultEmail;
-
     public void Reset()
     {
         CategoryId = DefaultCategoryId;
         Urn = DefaultUrn;
         Phase = DefaultPhase;
         Name = DefaultName;
-        Email = DefaultEmail;
     }
 }

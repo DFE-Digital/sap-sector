@@ -14,7 +14,7 @@ public class BreadcrumbNavigationHandlerTests
     private readonly TestUserOrganisation _testUser = new()
     {
         CategoryId = OrganisationCategoryIds.Establishment,
-        Email = TestUserOrganisation.NonDfeEmail
+        Name = TestUserOrganisation.NonDfeOrganisation
     };
 
     private bool _restrictionsEnabled = true;
@@ -47,7 +47,7 @@ public class BreadcrumbNavigationHandlerTests
     public async Task DfeUser_WithRestrictionsOn_GetsBreadcrumbs()
     {
         _testUser.CategoryId = OrganisationCategoryIds.LocalAuthority;
-        _testUser.Email = TestUserOrganisation.DfeEmail;
+        _testUser.Name = TestUserOrganisation.DfeOrganisation;
         var context = CreateContext(authenticated: true);
 
         await CreateHandler().HandleAsync(context);
@@ -81,7 +81,7 @@ public class BreadcrumbNavigationHandlerTests
         var userService = new MockDsiUserService(_testUser);
         var dfeUserIdentifier = new DfeUserIdentifier(
             userService,
-            Options.Create(new DfeUserOptions { EmailDomains = [TestUserOrganisation.DfeEmailDomain] }));
+            Options.Create(new DfeUserOptions { OrganisationName = TestUserOrganisation.DfeOrganisation }));
 
         return new(userService, new FixedFeatureFlagService(enabled: !_restrictionsEnabled), dfeUserIdentifier);
     }
