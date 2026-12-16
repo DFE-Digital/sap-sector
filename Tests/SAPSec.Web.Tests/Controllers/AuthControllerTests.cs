@@ -121,10 +121,9 @@ public class AuthControllerTests
 
         var result = _controller.SignIn(null);
 
-        result.Should().BeOfType<RedirectToActionResult>();
-        var redirectResult = result as RedirectToActionResult;
-        redirectResult!.ActionName.Should().Be(ExpectedRoutes.HomeAction);
-        redirectResult.ControllerName.Should().Be(ExpectedRoutes.HomeController);
+        result.Should().BeOfType<RedirectResult>();
+        var redirectResult = result as RedirectResult;
+        redirectResult!.Url.Should().Be(ExpectedRoutes.DefaultReturnUrl);
     }
 
     [Fact]
@@ -134,10 +133,9 @@ public class AuthControllerTests
 
         var result = _controller.SignIn(string.Empty);
 
-        result.Should().BeOfType<RedirectToActionResult>();
-        var redirectResult = result as RedirectToActionResult;
-        redirectResult!.ActionName.Should().Be(ExpectedRoutes.HomeAction);
-        redirectResult.ControllerName.Should().Be(ExpectedRoutes.HomeController);
+        result.Should().BeOfType<RedirectResult>();
+        var redirectResult = result as RedirectResult;
+        redirectResult!.Url.Should().Be(ExpectedRoutes.DefaultReturnUrl);
     }
 
     [Fact]
@@ -149,10 +147,9 @@ public class AuthControllerTests
 
         var result = _controller.SignIn(externalUrl);
 
-        result.Should().BeOfType<RedirectToActionResult>();
-        var redirectResult = result as RedirectToActionResult;
-        redirectResult!.ActionName.Should().Be(ExpectedRoutes.HomeAction);
-        redirectResult.ControllerName.Should().Be(ExpectedRoutes.HomeController);
+        result.Should().BeOfType<RedirectResult>();
+        var redirectResult = result as RedirectResult;
+        redirectResult!.Url.Should().Be(ExpectedRoutes.DefaultReturnUrl);
     }
 
     [Fact]
@@ -326,10 +323,9 @@ public class AuthControllerTests
 
         var result = _controller.SignIn(externalUrl);
 
-        result.Should().BeOfType<RedirectToActionResult>();
-        var redirectResult = result as RedirectToActionResult;
-        redirectResult!.ActionName.Should().Be(ExpectedRoutes.HomeAction);
-        redirectResult.ControllerName.Should().Be(ExpectedRoutes.HomeController);
+        result.Should().BeOfType<RedirectResult>();
+        var redirectResult = result as RedirectResult;
+        redirectResult!.Url.Should().Be(ExpectedRoutes.DefaultReturnUrl);
     }
 
     [Theory]
