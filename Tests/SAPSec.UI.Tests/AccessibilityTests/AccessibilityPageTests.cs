@@ -44,7 +44,7 @@ public class AccessibilityPageTests(WebApplicationSetupFixture fixture) : BasePa
     }
 
     [Fact]
-    public async Task AccessibilityPage_HasHomeBreadcrumb()
+    public async Task AccessibijlityPage_HasHomeBreadcrumb()
     {
         await Page.GotoAsync(AccessibilityPath);
 

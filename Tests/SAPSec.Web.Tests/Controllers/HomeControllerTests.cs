@@ -1,70 +1,174 @@
-﻿using FluentAssertions;
-using Microsoft.AspNetCore.Hosting;
+using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Routing;
-using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 using Moq;
 using SAPSec.Core.Authentication;
 using SAPSec.Core.FeatureFlags;
+using SAPSec.Core.Time;
+using SAPSec.Data.Dto;
+using SAPSec.Data.Repositories;
+using SAPSec.Web.Authorization;
+using SAPSec.Web.Constants;
 using SAPSec.Web.Controllers;
 using SAPSec.Web.Services;
-using SAPSec.Web.ViewModels;
+using System.Security.Claims;
 
-namespace SAPSec.Web.Tests.Controllers;
+namespace SAPSec.Web.Tests.Deprecated.Controllers;
 
 public class HomeControllerTests
 {
+    private readonly Mock<IUserService> _userService = new();
+    private readonly Mock<ILogger<HomeController>> _logger = new();
+    private readonly Mock<IFeatureFlagService> _featureFlagService = new();
+    private readonly Mock<IDfeUserIdentifier> _dfeUserIdentifier = new();
     private readonly HomeController _controller;
-    private readonly Mock<IWebHostEnvironment> _mockEnvironment;
-    private readonly Mock<IFeatureFlagService> _mockFeatureFlagService;
-    private readonly Mock<IUrlHelper> _mockUrlHelper;
-    private readonly string _signInUri = "https://example.com/signin";
 
     public HomeControllerTests()
     {
-        _mockEnvironment = new();
-        _mockFeatureFlagService = new();
-        _mockUrlHelper = new();
-        Mock<IOptions<DfeSignInSettings>> options = new();
-
-        _controller = new(options.Object, _mockEnvironment.Object, _mockFeatureFlagService.Object, new StartPageService(_mockFeatureFlagService.Object))
+        var establishmentRepository = new Mock<IEstablishmentRepository>();
+        establishmentRepository.Setup(x => x.GetEstablishmentAsync(It.IsAny<string>()))
+            .ReturnsAsync((string urn) => new Establishment
+            {
+                URN = urn,
+                PhaseOfEducationName = "Secondary",
+                EstablishmentStatusId = "1"
+            });
+        var schoolUserAccessService = new SchoolUserAccessService(
+            _userService.Object, _featureFlagService.Object, _dfeUserIdentifier.Object,
+            establishmentRepository.Object, Mock.Of<ICurrentTimeProvider>());
+        _controller = new HomeController(_userService.Object, _featureFlagService.Object,
+            _dfeUserIdentifier.Object, schoolUserAccessService, _logger.Object);
+        _featureFlagService.Setup(x => x.IsEnabledAsync(Flags.EnableFindASchool)).ReturnsAsync(false);
+        _controller.ControllerContext = new ControllerContext
         {
-            Url = _mockUrlHelper.Object
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(
+                    [new Claim(ClaimTypes.NameIdentifier, "user-123")],
+                    "TestAuth"))
+            }
+        };
+    }
+
+    [Fact]
+    public async Task Index_WhenCurrentOrganisationIsPrimary_RedirectsToPrimarySchoolRoute()
+    {
+        var user = new User
+        {
+            Sub = "user-123",
+            Organisations = [new Organisation { Id = "org-1", Urn = "123456" }]
+        };
+        var organisation = new Organisation
+        {
+            Id = "org-1",
+            Name = "Primary School",
+            Category = new Category { Id = "001", Name = "Establishment" },
+            Urn = "123456",
+            PhaseOfEducation = new PhaseOfEducation { Name = "Primary" }
         };
 
-        options.Setup(x => x.Value).Returns(new DfeSignInSettings { SignInUri = _signInUri });
-        _mockFeatureFlagService
-            .Setup(x => x.IsEnabledAsync(Flags.EnablePrimarySchools))
-            .ReturnsAsync(false);
-    }
-
-    [Fact]
-    public async Task Index_Get_In_Production_Environment_ReturnsViewResult()
-    {
-        _mockEnvironment.SetupGet(x => x.EnvironmentName).Returns("Production");
-        var result = await _controller.Index();
-
-        result.Should().NotBeNull();
-        result.Should().BeOfType<ViewResult>();
-        var homeViewModel = (result as ViewResult)!.Model as HomeViewModel;
-        homeViewModel.Should().NotBeNull();
-        homeViewModel.StartNowUri.Should().Be(_signInUri);
-        homeViewModel.EnablePrimarySchools.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Index_Get_In_Development_Environment_ReturnsViewResult()
-    {
-        _mockEnvironment.SetupGet(x => x.EnvironmentName).Returns("Development");
-        _mockUrlHelper.Setup(x => x.Action(It.IsAny<UrlActionContext>())).Returns("/school-search");
+        _userService.Setup(x => x.GetUserFromClaimsAsync(It.IsAny<ClaimsPrincipal>()))
+            .ReturnsAsync(user);
+        _userService.Setup(x => x.GetCurrentOrganisationAsync(It.IsAny<ClaimsPrincipal>()))
+            .ReturnsAsync(organisation);
 
         var result = await _controller.Index();
 
-        result.Should().NotBeNull();
-        result.Should().BeOfType<ViewResult>();
-        var homeViewModel = (result as ViewResult)!.Model as HomeViewModel;
-        homeViewModel.Should().NotBeNull();
-        homeViewModel.StartNowUri.Should().Be(SAPSec.Web.Constants.Routes.UserHome);
-        homeViewModel.EnablePrimarySchools.Should().BeFalse();
+        var redirect = result.Should().BeOfType<RedirectResult>().Subject;
+        redirect.Url.Should().Be(Routes.PrimarySchool("123456").Overview);
+    }
+
+    [Fact]
+    public async Task Index_WhenCurrentOrganisationIsSecondary_RedirectsToSecondarySchoolRoute()
+    {
+        var user = new User
+        {
+            Sub = "user-123",
+            Organisations = [new Organisation { Id = "org-2", Urn = "654321" }]
+        };
+        var organisation = new Organisation
+        {
+            Id = "org-2",
+            Name = "Secondary School",
+            Category = new Category { Id = "001", Name = "Establishment" },
+            Urn = "654321",
+            PhaseOfEducation = new PhaseOfEducation { Name = "Secondary" }
+        };
+
+        _userService.Setup(x => x.GetUserFromClaimsAsync(It.IsAny<ClaimsPrincipal>()))
+            .ReturnsAsync(user);
+        _userService.Setup(x => x.GetCurrentOrganisationAsync(It.IsAny<ClaimsPrincipal>()))
+            .ReturnsAsync(organisation);
+
+        var result = await _controller.Index();
+
+        var redirect = result.Should().BeOfType<RedirectResult>().Subject;
+        redirect.Url.Should().Be(Routes.SecondarySchool("654321").Overview);
+    }
+
+    [Fact]
+    public async Task Index_WhenCurrentOrganisationIsAllThrough_RedirectsToAllThroughSchoolRoute()
+    {
+        var user = new User
+        {
+            Sub = "user-123",
+            Organisations = [new Organisation { Id = "org-3", Urn = "111111" }]
+        };
+        var organisation = new Organisation
+        {
+            Id = "org-3",
+            Name = "All-through School",
+            Category = new Category { Id = "001", Name = "Establishment" },
+            Urn = "111111",
+            PhaseOfEducation = new PhaseOfEducation { Name = "All-through" }
+        };
+
+        _userService.Setup(x => x.GetUserFromClaimsAsync(It.IsAny<ClaimsPrincipal>()))
+            .ReturnsAsync(user);
+        _userService.Setup(x => x.GetCurrentOrganisationAsync(It.IsAny<ClaimsPrincipal>()))
+            .ReturnsAsync(organisation);
+
+        var result = await _controller.Index();
+
+        var redirect = result.Should().BeOfType<RedirectResult>().Subject;
+        redirect.Url.Should().Be(Routes.AllThroughSchool("111111").Overview);
+    }
+
+    [Fact]
+    public async Task Index_WhenDfeUserWhoIsNotASchool_RedirectsToFindASchool()
+    {
+        SetupUserWithOrganisation(OtherOrganisation());
+        _dfeUserIdentifier.Setup(x => x.IsDfeUserAsync(It.IsAny<ClaimsPrincipal>())).ReturnsAsync(true);
+
+        var result = await _controller.Index();
+
+        var redirect = result.Should().BeOfType<RedirectResult>().Subject;
+        redirect.Url.Should().Be(Routes.FindASchool());
+    }
+
+    [Fact]
+    public async Task Index_WhenNonDfeUserWhoIsNotASchool_ReturnsForbidden()
+    {
+        SetupUserWithOrganisation(OtherOrganisation());
+
+        var result = await _controller.Index();
+
+        result.Should().BeOfType<ForbidResult>();
+    }
+
+    private static Organisation OtherOrganisation() => new()
+    {
+        Id = "org-4",
+        Name = "Department for Education",
+        Category = new Category { Id = "011", Name = "Government" }
+    };
+
+    private void SetupUserWithOrganisation(Organisation organisation)
+    {
+        _userService.Setup(x => x.GetUserFromClaimsAsync(It.IsAny<ClaimsPrincipal>()))
+            .ReturnsAsync(new User { Sub = "user-123", Organisations = [organisation] });
+        _userService.Setup(x => x.GetCurrentOrganisationAsync(It.IsAny<ClaimsPrincipal>()))
+            .ReturnsAsync(organisation);
     }
 }

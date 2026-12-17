@@ -57,7 +57,7 @@ public class SchoolControllerIntegrationTests(JsonRepositoryIntegrationTestFixtu
         var content = await response.Content.ReadAsStringAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        content.Should().Contain($"href=\"{Routes.UserHome}\">Home</a>");
+        content.Should().Contain($"href=\"{Routes.Home}\">Home</a>");
     }
 
     [Fact]

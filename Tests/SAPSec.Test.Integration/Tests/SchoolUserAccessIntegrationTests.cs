@@ -116,13 +116,13 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
         var response = await fixture.Client.GetAsync(SchoolOverviewPath);
         var content = await response.Content.ReadAsStringAsync();
 
-        content.Should().Contain($"href=\"{Routes.UserHome}\"");
+        content.Should().Contain($"href=\"{Routes.Home}\"");
     }
 
     [Fact]
     public async Task UserHome_AsSchoolUser_RedirectsToTheirSchoolOverview()
     {
-        var response = await fixture.NonRedirectingClient.GetAsync(Routes.UserHome);
+        var response = await fixture.NonRedirectingClient.GetAsync(Routes.Home);
 
         response.StatusCode.Should().Be(HttpStatusCode.Redirect);
         response.Headers.Location!.OriginalString.Should().Be(Routes.PrimarySchool(OwnUrn).Overview);
@@ -136,7 +136,7 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     {
         fixture.TestUser.Phase = phase;
 
-        var response = await fixture.NonRedirectingClient.GetAsync(Routes.UserHome);
+        var response = await fixture.NonRedirectingClient.GetAsync(Routes.Home);
 
         response.StatusCode.Should().Be(HttpStatusCode.Redirect);
         response.Headers.Location!.OriginalString.Should().Be(expectedPath);
@@ -151,7 +151,7 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     {
         fixture.TestUser.Phase = phase;
 
-        var response = await fixture.Client.GetAsync(Routes.UserHome);
+        var response = await fixture.Client.GetAsync(Routes.Home);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.RequestMessage!.RequestUri!.AbsolutePath.Should().Be(Routes.SecondarySchool(OwnUrn).Overview);
@@ -162,7 +162,7 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     {
         ActAsNonDfeUser(OrganisationCategoryIds.LocalAuthority);
 
-        var response = await fixture.NonRedirectingClient.GetAsync(Routes.UserHome);
+        var response = await fixture.NonRedirectingClient.GetAsync(Routes.Home);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
@@ -172,7 +172,7 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     {
         fixture.TestUser.Reset();
 
-        var response = await fixture.NonRedirectingClient.GetAsync(Routes.UserHome);
+        var response = await fixture.NonRedirectingClient.GetAsync(Routes.Home);
 
         response.StatusCode.Should().Be(HttpStatusCode.Redirect);
         response.Headers.Location!.OriginalString.Should().Be(Routes.FindASchool());
@@ -383,7 +383,7 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     }
 
     [Fact]
-    public async Task ServiceName_WhenFindASchoolIsEnabled_LinksToFindASchool_ForEveryone()
+    public async Task ServiceName_WhenFindASchoolIsEnabled_StillLinksToUserHome_ForEveryone()
     {
         fixture.FeatureFlagService.Override(Flags.EnableFindASchool, true);
 
@@ -391,8 +391,8 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
         fixture.TestUser.Reset();
         var otherUser = await fixture.Client.GetStringAsync(SchoolOverviewPath);
 
-        ServiceNameHref(schoolUser).Should().Be(Routes.FindASchool());
-        ServiceNameHref(otherUser).Should().Be(Routes.FindASchool());
+        ServiceNameHref(schoolUser).Should().Be(Routes.Home);
+        ServiceNameHref(otherUser).Should().Be(Routes.Home);
     }
 
     [Fact]
@@ -411,9 +411,9 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
     {
         fixture.FeatureFlagService.Override(Flags.EnableFindASchool, true);
 
-        var schoolUser = await fixture.NonRedirectingClient.GetAsync(Routes.UserHome);
+        var schoolUser = await fixture.NonRedirectingClient.GetAsync(Routes.Home);
         fixture.TestUser.Reset();
-        var otherUser = await fixture.NonRedirectingClient.GetAsync(Routes.UserHome);
+        var otherUser = await fixture.NonRedirectingClient.GetAsync(Routes.Home);
 
         schoolUser.Headers.Location!.OriginalString.Should().Be(Routes.PrimarySchool(OwnUrn).Overview);
         otherUser.StatusCode.Should().Be(HttpStatusCode.Redirect);

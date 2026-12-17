@@ -11,8 +11,8 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<TestUserOrganisation>();
         services.RemoveAll<IUserService>();
         services.RemoveAll<IDsiClient>();
-        services.AddScoped<IUserService, MockDsiUserService>();
-        services.AddScoped<IDsiClient, MockDsiApiService>();
+        services.AddSingleton<IUserService, MockDsiUserService>();
+        services.AddSingleton<IDsiClient, MockDsiApiService>();
 
         return services;
     }

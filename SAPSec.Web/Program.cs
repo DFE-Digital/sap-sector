@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.FeatureManagement;
 using SAPSec.Core;
 using SAPSec.Core.FeatureFlags;
-using SAPSec.Infrastructure.Json;
 using SAPSec.Infrastructure.LuceneSearch;
 using SAPSec.Infrastructure.Postgres;
 using SAPSec.Web.Authentication;
@@ -74,7 +73,6 @@ public class Program
         });
         builder.Services.AddFeatureManagement();
         builder.Services.AddSingleton<IFeatureFlagService, FeatureFlagService>();
-        builder.Services.AddSingleton<IStartPageService, StartPageService>();
         builder.Services.Configure<CustomEventLocations>(builder.Configuration.GetSection("CustomEventLocations"));
         builder.Services.Configure<AnalyticsSettings>(builder.Configuration.GetSection("Analytics"));
 
@@ -122,11 +120,11 @@ public class Program
         {
             builder.Services.AddAuthentication(options =>
             {
-                options.DefaultScheme = "TestScheme";
-                options.DefaultAuthenticateScheme = "TestScheme";
-                options.DefaultChallengeScheme = "TestScheme";
+                options.DefaultScheme = AuthenticationConstants.TestScheme;
+                options.DefaultAuthenticateScheme = AuthenticationConstants.TestScheme;
+                options.DefaultChallengeScheme = AuthenticationConstants.TestScheme;
             })
-            .AddScheme<AuthenticationSchemeOptions, AutoAuthenticationHandler>("TestScheme", null);
+            .AddScheme<AuthenticationSchemeOptions, AutoAuthenticationHandler>(AuthenticationConstants.TestScheme, null);
         }
         else
         {

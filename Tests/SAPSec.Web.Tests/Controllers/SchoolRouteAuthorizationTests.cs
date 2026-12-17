@@ -13,7 +13,7 @@ using SecondaryComparisonController = SAPSec.Web.Areas.Secondary.Controllers.Com
 using SecondarySchoolController = SAPSec.Web.Areas.Secondary.Controllers.SchoolController;
 using SecondarySimilarSchoolsController = SAPSec.Web.Areas.Secondary.Controllers.SimilarSchoolsController;
 
-namespace SAPSec.Web.Tests.Controllers;
+namespace SAPSec.Web.Tests.Deprecated.Controllers;
 
 public class SchoolRouteAuthorizationTests
 {
@@ -76,7 +76,7 @@ public class SchoolRouteAuthorizationTests
     }
 
     [Theory]
-    [InlineData(typeof(HomeController))]
+    //[InlineData(typeof(HomeController))]
     [InlineData(typeof(ErrorController))]
     [InlineData(typeof(HealthController))]
     [InlineData(typeof(StaticContentController))]

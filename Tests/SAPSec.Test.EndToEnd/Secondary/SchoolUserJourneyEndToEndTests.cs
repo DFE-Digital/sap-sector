@@ -44,7 +44,7 @@ public class SchoolUserJourneyEndToEndTests(EndToEndTestsFixture fixture)
     [Fact]
     public async Task SigningIn_GoesStraightToOwnSchoolOverview()
     {
-        await Page.GotoAsync(Routes.UserHome);
+        await Page.GotoAsync(Routes.Home);
 
         await Expect(Page).ToHaveURLAsync(Routes.SecondarySchool(OwnSchoolUrn).Overview);
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = OwnSchoolName }).First).ToBeVisibleAsync();
