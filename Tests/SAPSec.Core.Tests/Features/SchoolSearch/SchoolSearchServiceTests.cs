@@ -254,6 +254,34 @@ public class SchoolSearchServiceTests
         result.Should().BeNull();
     }
 
+    //new
+    [Fact]
+    public async Task SearchAsync_UsesSearchMaxResultsAndCapsResultsAtSearchReturnLimit()
+    {
+        var searchResults = Enumerable.Range(100000, 1010)
+            .Select(urn => (urn, resultText: $"School {urn}"))
+            .ToArray();
+
+        _indexReaderMock
+            .Setup(x => x.SearchAsync("school", It.IsAny<int>()))
+            .ReturnsAsync(searchResults);
+        _establishmentRepositoryMock
+            .Setup(x => x.GetEstablishmentsAsync(It.IsAny<IEnumerable<string>>()))
+            .ReturnsAsync(searchResults.Select(x => new Establishment
+            {
+                URN = x.urn.ToString(),
+                EstablishmentName = x.resultText,
+                PhaseOfEducationName = "Secondary",
+                EstablishmentStatusId = "1"
+            }).ToArray());
+
+        var results = await _sut.SearchAsync("school");
+
+        results.Should().HaveCount(1000);
+
+        _indexReaderMock.Verify(x => x.SearchAsync("school", 1000), Times.Once);
+    }
+
     [Fact]
     public async Task SearchAsync_FiltersOutPrimarySchools_WhenFeatureDisabled()
     {
@@ -368,6 +396,34 @@ public class SchoolSearchServiceTests
 
         results.Should().ContainSingle();
         results[0].URN.Should().Be("1");
+    }
+
+
+    //new
+    [Fact]
+    public async Task SuggestAsync_UsesSuggestionMaxResultsAndCapsResultsAtSuggestionReturnLimit()
+    {
+        var searchResults = Enumerable.Range(1, 11)
+            .Select(urn => (urn: urn, resultText: $"School {urn:D2}"))
+            .ToArray();
+
+        _indexReaderMock
+            .Setup(x => x.SearchAsync("school", It.IsAny<int>()))
+            .ReturnsAsync(searchResults);
+        _establishmentRepositoryMock
+            .Setup(x => x.GetEstablishmentsAsync(It.IsAny<IEnumerable<string>>()))
+            .ReturnsAsync(searchResults.Select(x => new Establishment
+            {
+                URN = x.urn.ToString(),
+                EstablishmentName = x.resultText,
+                PhaseOfEducationName = "Secondary",
+                EstablishmentStatusId = "1"
+            }).ToArray());
+
+        var results = await _sut.SuggestAsync("school");
+
+        results.Should().HaveCount(10);
+        _indexReaderMock.Verify(x => x.SearchAsync("school", 100), Times.Once);
     }
 
     [Fact]
