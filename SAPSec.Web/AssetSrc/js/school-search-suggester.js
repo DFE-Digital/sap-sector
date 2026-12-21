@@ -99,7 +99,7 @@
             }
 
             // the input may have been cleared/changed while this debounced call was pending
-            if (trimmedQuery.length < 3 || inputElement.value.trim() !== trimmedQuery) {
+            if (trimmedQuery.length < 2 || inputElement.value.trim() !== trimmedQuery) {
                 populateResults([]);
                 return;
             }
@@ -155,7 +155,7 @@
             defaultValue: inputElement.value ?? "",
             autoselect: false,
             displayMenu: "overlay",
-            minLength: 3,
+            minLength: 2,
             showAllValues: false,
             showNoOptionsFound: false,
             confirmOnBlur: false,
@@ -209,7 +209,7 @@
             inputElement.value = value;
 
             // cancel any in-flight suggestion request once the text is too short
-            if ((value ?? "").trim().length < 3) {
+            if ((value ?? "").trim().length < 2) {
                 abortController.abort();
                 abortController = new AbortController();
             }

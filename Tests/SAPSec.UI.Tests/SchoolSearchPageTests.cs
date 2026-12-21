@@ -61,7 +61,7 @@ public class SchoolSearchPageTests(WebApplicationSetupFixture fixture) : BasePag
         isVisible.Should().BeTrue("Error summary should be visible");
 
         var errorMessage = await errorSummary.Locator(".govuk-error-summary__list li").TextContentAsync();
-        errorMessage.Should().Contain("Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        errorMessage.Should().Contain("Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class SchoolSearchPageTests(WebApplicationSetupFixture fixture) : BasePag
     {
         await Page.GotoAsync(Routes.FindASchool());
 
-        await Page.Locator("input[name='__Query']").FillAsync("AB");
+        await Page.Locator("input[name='__Query']").FillAsync("A");
         await Page.Locator("button[name='Search']").ClickAsync();
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
@@ -78,7 +78,7 @@ public class SchoolSearchPageTests(WebApplicationSetupFixture fixture) : BasePag
         isVisible.Should().BeTrue("Error summary should be visible for short query");
 
         var errorMessage = await errorSummary.TextContentAsync();
-        errorMessage.Should().Contain("minimum 3 characters");
+        errorMessage.Should().Contain("minimum 2 characters");
     }
 
     [Fact]
@@ -315,17 +315,17 @@ public class SchoolSearchPageTests(WebApplicationSetupFixture fixture) : BasePag
     }
 
     [Fact]
-    public async Task SchoolSearch_Autocomplete_MinLength3Characters_Required()
+    public async Task SchoolSearch_Autocomplete_MinLength2Characters_Required()
     {
         await Page.GotoAsync(Routes.FindASchool());
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        await Page.Locator("input[name='__Query']").FillAsync("AB");
+        await Page.Locator("input[name='__Query']").FillAsync("A");
         await Page.WaitForTimeoutAsync(600);
 
         var suggestionMenu = Page.Locator(".autocomplete__menu");
         var isVisible = await suggestionMenu.IsVisibleAsync();
-        isVisible.Should().BeFalse("Autocomplete menu should not show for less than 3 characters");
+        isVisible.Should().BeFalse("Autocomplete menu should not show for less than 2 characters");
     }
 
     #endregion
