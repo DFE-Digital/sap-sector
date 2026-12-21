@@ -603,9 +603,9 @@ public class SchoolSearchControllerTests
     {
         var viewModel = new SchoolSearchQueryViewModel
         {
-            Query = "AB"
+            Query = "A"
         };
-        _controller.ModelState.AddModelError("Query", "Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        _controller.ModelState.AddModelError("Query", "Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
 
         var result = await _controller.Index(viewModel);
 
@@ -615,7 +615,7 @@ public class SchoolSearchControllerTests
         viewResult!.Model.Should().BeOfType<SchoolSearchResultsViewModel>();
 
         var model = viewResult.Model as SchoolSearchResultsViewModel;
-        model!.Query.Should().Be("AB");
+        model!.Query.Should().Be("A");
         model.Results.Should().BeEmpty();
     }
 
@@ -626,7 +626,7 @@ public class SchoolSearchControllerTests
         {
             Query = null!
         };
-        _controller.ModelState.AddModelError("Query", "Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        _controller.ModelState.AddModelError("Query", "Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
 
         var result = await _controller.Index(viewModel);
 
@@ -1028,9 +1028,9 @@ public class SchoolSearchControllerTests
     {
         var viewModel = new SchoolSearchQueryViewModel
         {
-            Query = "AB"
+            Query = "A"
         };
-        _controller.ModelState.AddModelError("Query", "Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        _controller.ModelState.AddModelError("Query", "Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
 
         var result = await _controller.Index(viewModel);
 
@@ -1040,7 +1040,7 @@ public class SchoolSearchControllerTests
         var viewResult = result as ViewResult;
         viewResult!.Model.Should().BeEquivalentTo(new SchoolSearchResultsViewModel
         {
-            Query = "AB",
+            Query = "A",
         });
     }
 
@@ -1051,7 +1051,7 @@ public class SchoolSearchControllerTests
         {
             Query = string.Empty
         };
-        _controller.ModelState.AddModelError("Query", "Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        _controller.ModelState.AddModelError("Query", "Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
 
         var result = await _controller.Index(viewModel);
 
