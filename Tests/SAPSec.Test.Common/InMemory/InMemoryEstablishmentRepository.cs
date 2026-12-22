@@ -60,7 +60,5 @@ public class InMemoryEstablishmentRepository : IEstablishmentRepository
         => Task.FromResult((IReadOnlyCollection<EstablishmentLinks>)_establishmentLinks.Where(i => i.urn == urn).ToList());
 
     public Task<IReadOnlyCollection<EstablishmentSearchHit>> SearchEstablishmentsAsync(string query, int maxResults, bool isBroadTerm)
-    {
-        throw new NotImplementedException();
-    }
+        => SearchEstablishmentsAsync(query, maxResults);
 }

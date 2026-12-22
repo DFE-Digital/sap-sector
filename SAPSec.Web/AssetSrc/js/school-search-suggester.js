@@ -101,9 +101,12 @@
             // the input may have been cleared/changed while this debounced call was pending
             if (trimmedQuery.length < 2 || inputElement.value.trim() !== trimmedQuery) 
                 populateResults([]);
+
                 return;
+
             }
 
+
             const targetElement = document.getElementById(targetElementId);
 
             if (numericRegex.test(trimmedQuery)) {
@@ -120,7 +123,9 @@
             handleSuggest(trimmedQuery)
                 .then((results) => {
                     // discard responses for text that is no longer in the box
-                    populateResults(inputElement.value.trim() === trimmedQuery ? results : []);
+                    if (inputElement.value.trim() === trimmedQuery) {
+                        populateResults(results);
+                    }
                 })
                 .catch((e) => {
                     if (e.name !== "AbortError") {
@@ -208,12 +213,18 @@
 
             inputElement.value = value;
 
+
             // cancel any in-flight suggestion request once the text is too short
+
             if ((value ?? "").trim().length < 2) {
+
                 abortController.abort();
+
                 abortController = new AbortController();
+
             }
 
+
             // clear any previously selected school
             if (e.key !== "Enter") {
                 targetElement.value = "";
