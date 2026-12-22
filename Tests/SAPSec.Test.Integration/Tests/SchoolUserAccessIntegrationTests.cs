@@ -252,6 +252,24 @@ public class SchoolUserAccessIntegrationTests(JsonRepositoryIntegrationTestFixtu
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
+    [Theory]
+    [InlineData("/school/108088")]
+    [InlineData("/school/108088/view-similar-schools")]
+    public async Task AnotherSchool_LegacyRoute_ReturnsAccessDenied(string path)
+    {
+        var response = await fixture.NonRedirectingClient.GetAsync(path);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task OwnSchool_LegacyRoute_Redirects()
+    {
+        var response = await fixture.NonRedirectingClient.GetAsync($"/school/{OwnUrn}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Redirect);
+    }
+
     [Fact]
     public async Task AnotherSchool_AsNonSchoolUser_IsNotRestrictedByThisRule()
     {
