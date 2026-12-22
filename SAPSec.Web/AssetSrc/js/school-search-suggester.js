@@ -99,7 +99,7 @@
             }
 
             // the input may have been cleared/changed while this debounced call was pending
-            if (trimmedQuery.length < 2 || inputElement.value.trim() !== trimmedQuery) 
+            if (trimmedQuery.length < 2 || inputElement.value.trim() !== trimmedQuery) { 
                 populateResults([]);
 
                 return;
