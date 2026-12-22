@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SAPSec.Core.Exceptions;
 using SAPSec.Core.Features.SchoolDetails;
+using SAPSec.Web.Authorization;
 using SAPSec.Web.Services;
 
 namespace SAPSec.Web.Controllers;
@@ -17,7 +18,7 @@ namespace SAPSec.Web.Controllers;
                                                                 "what-is-a-similar-school|" +
                                                                 "school-details" +
                                                                 ")$)?}")]
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.SchoolAccess)]
 public class LegacySchoolRouteController(IRequestSchoolAccessor requestSchoolAccessor) : Controller
 {
     [HttpGet]
