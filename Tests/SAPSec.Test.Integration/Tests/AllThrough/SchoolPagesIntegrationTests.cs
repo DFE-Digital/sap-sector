@@ -414,7 +414,7 @@ public class SchoolPagesIntegrationTests(
     }
 
     [Fact]
-    public async Task AttendancePage_LinksToAllThroughSimilarSchoolsInfoAndVyedServices()
+    public async Task AttendancePage_LinksToAllThroughVyedServices()
     {
         SetupAllThroughSchool();
         Fixture.SimilarSchoolsSecondaryRepository.SetupGroups(Build.SecondaryGroup(Urn, ["100002"]));
