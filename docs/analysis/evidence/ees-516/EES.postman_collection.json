@@ -1,0 +1,1091 @@
+{
+  "info": {
+    "name": "SIP1SECTOR-516 EES evidence",
+    "description": "Run once in order. Red comparisons expose discrepancies. See README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Find destination publication",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/publications?pageSize=40",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "publications"
+          ],
+          "query": [
+            {
+              "key": "pageSize",
+              "value": "40"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"Publication found\", () => pm.expect(payload.results.some(x => x.id === \"b70e71fa-5767-4fb5-c9bf-08d82a49a1d0\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Find B01 dataset",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/publications/b70e71fa-5767-4fb5-c9bf-08d82a49a1d0/data-sets",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "publications",
+            "b70e71fa-5767-4fb5-c9bf-08d82a49a1d0",
+            "data-sets"
+          ],
+          "query": []
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"Dataset found\", () => pm.expect(payload.results.some(x => x.id === \"019d4f41-22d1-71b2-a1a7-f3b91026815b\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Versions • size 10 • page 1",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/versions?page=1&pageSize=10",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "versions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "10"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "const versions = payload.results.map(x => x.version);",
+              "pm.test(\"Page 1 • \" + versions.join(\", \"), () => pm.expect(payload.paging.page).to.equal(1));",
+              "pm.test(\"Complete distinct reference list\", () => pm.expect(new Set(versions).size).to.equal(payload.paging.totalResults));",
+              "pm.test(\"2.0 release summary\", () => pm.expect(payload.results.find(x => x.version === \"2.0\").totalResults).to.equal(2412408));",
+              "pm.variables.set(\"reference\", versions);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Versions • size 1 • page 1",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/versions?page=1&pageSize=1",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "versions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "const versions = payload.results.map(x => x.version);",
+              "pm.test(\"Page 1 • \" + versions.join(\", \"), () => pm.expect(payload.paging.page).to.equal(1));",
+              "const seen = [].concat(versions);",
+              "pm.variables.set(\"seen\", seen);",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Versions • size 1 • page 2",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/versions?page=2&pageSize=1",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "versions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "const versions = payload.results.map(x => x.version);",
+              "pm.test(\"Page 2 • \" + versions.join(\", \"), () => pm.expect(payload.paging.page).to.equal(2));",
+              "const seen = pm.variables.get(\"seen\").concat(versions);",
+              "pm.variables.set(\"seen\", seen);",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Versions • size 1 • page 3",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/versions?page=3&pageSize=1",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "versions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "3"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "const versions = payload.results.map(x => x.version);",
+              "pm.test(\"Page 3 • \" + versions.join(\", \"), () => pm.expect(payload.paging.page).to.equal(3));",
+              "const seen = pm.variables.get(\"seen\").concat(versions);",
+              "pm.variables.set(\"seen\", seen);",
+              "pm.test(\"Same versions as size 10 • \" + seen.join(\", \"), () => pm.expect(seen).to.have.members(pm.variables.get(\"reference\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Versions • size 2 • page 1",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/versions?page=1&pageSize=2",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "versions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "2"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "const versions = payload.results.map(x => x.version);",
+              "pm.test(\"Page 1 • \" + versions.join(\", \"), () => pm.expect(payload.paging.page).to.equal(1));",
+              "const seen = [].concat(versions);",
+              "pm.variables.set(\"seen\", seen);",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Versions • size 2 • page 2",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/versions?page=2&pageSize=2",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "versions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            },
+            {
+              "key": "pageSize",
+              "value": "2"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "const versions = payload.results.map(x => x.version);",
+              "pm.test(\"Page 2 • \" + versions.join(\", \"), () => pm.expect(payload.paging.page).to.equal(2));",
+              "const seen = pm.variables.get(\"seen\").concat(versions);",
+              "pm.variables.set(\"seen\", seen);",
+              "pm.test(\"Same versions as size 10 • \" + seen.join(\", \"), () => pm.expect(seen).to.have.members(pm.variables.get(\"reference\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 metadata",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/meta?dataSetVersion=2.0",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "meta"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "for (const id of [\"IduBz\",\"ksQAh\",\"1roqi\",\"dPjk0\"]) pm.test(\"Metadata contains \" + id, () => pm.expect(JSON.stringify(payload)).to.include('\"' + id + '\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 changes",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/versions/2.0/changes",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "versions",
+            "2.0",
+            "changes"
+          ],
+          "query": []
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 • All",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&page=1&pageSize=1",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"API \" + payload.paging.totalResults + \" vs recorded CSV 2412408\", () => pm.expect(payload.paging.totalResults).to.equal(2412408));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 • SCH",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&page=1&pageSize=1&geographicLevels.eq=SCH",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            },
+            {
+              "key": "geographicLevels.eq",
+              "value": "SCH"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"API \" + payload.paging.totalResults + \" vs recorded CSV 940900\", () => pm.expect(payload.paging.totalResults).to.equal(940900));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 • LA",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&page=1&pageSize=1&geographicLevels.eq=LA",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            },
+            {
+              "key": "geographicLevels.eq",
+              "value": "LA"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"API \" + payload.paging.totalResults + \" vs recorded CSV 603864\", () => pm.expect(payload.paging.totalResults).to.equal(603864));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 • NAT",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&page=1&pageSize=1&geographicLevels.eq=NAT",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            },
+            {
+              "key": "geographicLevels.eq",
+              "value": "NAT"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"API \" + payload.paging.totalResults + \" vs recorded CSV 88136\", () => pm.expect(payload.paging.totalResults).to.equal(88136));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 • REG",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&page=1&pageSize=1&geographicLevels.eq=REG",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            },
+            {
+              "key": "geographicLevels.eq",
+              "value": "REG"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"API \" + payload.paging.totalResults + \" vs recorded CSV 69696\", () => pm.expect(payload.paging.totalResults).to.equal(69696));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 • PCON",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&page=1&pageSize=1&geographicLevels.eq=PCON",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            },
+            {
+              "key": "geographicLevels.eq",
+              "value": "PCON"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"API \" + payload.paging.totalResults + \" vs recorded CSV 51264\", () => pm.expect(payload.paging.totalResults).to.equal(51264));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B01 • LAD",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&page=1&pageSize=1&geographicLevels.eq=LAD",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "1"
+            },
+            {
+              "key": "geographicLevels.eq",
+              "value": "LAD"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"API \" + payload.paging.totalResults + \" vs recorded CSV 658548\", () => pm.expect(payload.paging.totalResults).to.equal(658548));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET sample",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&geographicLevels.eq=NAT&filters.eq=ksQAh&indicators=1roqi&indicators=dPjk0&sorts=timePeriod%7CAsc&sorts=geographicLevel%7CAsc&sorts=filter%7CIduBz%7CAsc&pageSize=5",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "geographicLevels.eq",
+              "value": "NAT"
+            },
+            {
+              "key": "filters.eq",
+              "value": "ksQAh"
+            },
+            {
+              "key": "indicators",
+              "value": "1roqi"
+            },
+            {
+              "key": "indicators",
+              "value": "dPjk0"
+            },
+            {
+              "key": "sorts",
+              "value": "timePeriod%7CAsc"
+            },
+            {
+              "key": "sorts",
+              "value": "geographicLevel%7CAsc"
+            },
+            {
+              "key": "sorts",
+              "value": "filter%7CIduBz%7CAsc"
+            },
+            {
+              "key": "pageSize",
+              "value": "5"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"Female national sample\", () => {",
+              "  pm.expect(payload.paging.totalResults).to.equal(12995);",
+              "  pm.expect(payload.results).to.have.length(5);",
+              "  for (const row of payload.results) {",
+              "    pm.expect(row.geographicLevel).to.equal(\"NAT\");",
+              "    pm.expect(row.filters.IduBz).to.equal(\"ksQAh\");",
+              "  }",
+              "});",
+              "pm.variables.set(\"sample\", payload.results);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST same sample",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"criteria\": {\n    \"and\": [\n      {\n        \"geographicLevels\": {\n          \"eq\": \"NAT\"\n        }\n      },\n      {\n        \"filters\": {\n          \"eq\": \"ksQAh\"\n        }\n      }\n    ]\n  },\n  \"indicators\": [\n    \"1roqi\",\n    \"dPjk0\"\n  ],\n  \"sorts\": [\n    {\n      \"field\": \"timePeriod\",\n      \"direction\": \"Asc\"\n    },\n    {\n      \"field\": \"geographicLevel\",\n      \"direction\": \"Asc\"\n    },\n    {\n      \"field\": \"filter|IduBz\",\n      \"direction\": \"Asc\"\n    }\n  ],\n  \"pageSize\": 5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test(\"No query warnings\", () => pm.expect(payload.warnings).to.eql([]));",
+              "pm.test(\"Female national sample\", () => {",
+              "  pm.expect(payload.paging.totalResults).to.equal(12995);",
+              "  pm.expect(payload.results).to.have.length(5);",
+              "  for (const row of payload.results) {",
+              "    pm.expect(row.geographicLevel).to.equal(\"NAT\");",
+              "    pm.expect(row.filters.IduBz).to.equal(\"ksQAh\");",
+              "  }",
+              "});",
+              "pm.test(\"Same five rows as GET\", () => pm.expect(payload.results).to.eql(pm.variables.get(\"sample\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject oversized page",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0&pageSize=10001",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "query"
+          ],
+          "query": [
+            {
+              "key": "dataSetVersion",
+              "value": "2.0"
+            },
+            {
+              "key": "pageSize",
+              "value": "10001"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing version",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/versions/999.0/changes",
+          "protocol": "https",
+          "host": [
+            "api",
+            "education",
+            "gov",
+            "uk"
+          ],
+          "path": [
+            "statistics",
+            "v1",
+            "data-sets",
+            "019d4f41-22d1-71b2-a1a7-f3b91026815b",
+            "versions",
+            "999.0",
+            "changes"
+          ],
+          "query": []
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
