@@ -423,6 +423,7 @@ public class SchoolPagesIntegrationTests(
 
         var links = page.QuerySelectorAll(".app-school-page a").ToArray();
 
+        links.Should().HaveCount(2);
         links[0].TextContent.Trim().Should().Be("View your education data (VYED) (opens in new tab)");
         links[0].GetAttribute("href").Should().Be("https://viewyourdata.education.gov.uk/");
         links[0].GetAttribute("target").Should().Be("_blank");
