@@ -9,25 +9,19 @@ public class MockDsiUserService : IUserService
 
     private readonly User _defaultUser;
 
-    // The test sign-in handler adds its own email claim, so a configured test user email has to win over claims
-    // for tests that switch between DfE and non-DfE users.
-    private readonly string? _configuredEmail;
-
     public MockDsiUserService(TestUserOrganisation? testUserOrganisation = null)
     {
-        _configuredEmail = testUserOrganisation?.Email;
         _defaultUser = CreateDefaultUser(
             testUserOrganisation?.CategoryId ?? TestUserOrganisation.DefaultCategoryId,
             testUserOrganisation?.Urn ?? TestUserOrganisation.DefaultUrn,
             testUserOrganisation?.Phase ?? TestUserOrganisation.DefaultPhase,
-            testUserOrganisation?.Name ?? TestUserOrganisation.DefaultName,
-            testUserOrganisation?.Email ?? TestUserOrganisation.NonDfeEmail);
+            testUserOrganisation?.Name ?? TestUserOrganisation.DefaultName);
     }
 
-    private static User CreateDefaultUser(string categoryId, string urn, string phase, string organisationName, string email) => new()
+    private static User CreateDefaultUser(string categoryId, string urn, string phase, string organisationName) => new()
     {
         Sub = "test-user-123",
-        Email = email,
+        Email = "jane.smith@school.org.uk",
         GivenName = "Test",
         FamilyName = "User",
         Name = "Test User",
@@ -112,8 +106,7 @@ public class MockDsiUserService : IUserService
             return null;
         }
 
-        return _configuredEmail
-               ?? principal.FindFirst(ClaimTypes.Email)?.Value
+        return principal.FindFirst(ClaimTypes.Email)?.Value
                ?? principal.FindFirst("email")?.Value
                ?? _defaultUser.Email;
     }
