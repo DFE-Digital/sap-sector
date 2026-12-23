@@ -36,7 +36,6 @@ public class CustomEventControllerTests
 
     [Theory]
     [InlineData("https://forms.cloud.microsoft/Pages", "feedback_link_click")]
-    [InlineData("https://compare-connect-similar-schools.education.gov.uk/auth/signin", "cta_start_now_click")]
     [InlineData("https://www.example.com", "outbound_link_click")]
     [InlineData("mailto:test@example.com", "mailto_link_click")]
     public async Task CustomEventTracking_SendsCustomEvent(string url, string eventName)
@@ -53,12 +52,12 @@ public class CustomEventControllerTests
     [Fact]
     public async Task CustomEventTracking_PreservesLinkTextAndUrl()
     {
-        var eventData = new EventData { EventType = EventType.LinkClick, LinkText = "Start now", LinkUrl = "https://compare-connect-similar-schools.education.gov.uk/auth/signin" };
+        var eventData = new EventData { EventType = EventType.LinkClick, LinkText = "Feedback link text", LinkUrl = "https://forms.cloud.microsoft/Pages" };
 
         await _sut.CustomEventTracking(eventData);
 
         _customEventServiceMock.Verify(x => x.SendCustomEvent(
-            It.Is<EventData>(c => c.LinkText == "Start now" && c.LinkUrl == eventData.LinkUrl), "cta_start_now_click"), Times.Once);
+            It.Is<EventData>(c => c.LinkText == "Feedback link text" && c.LinkUrl == eventData.LinkUrl), "feedback_link_click"), Times.Once);
     }
 
     [Theory]

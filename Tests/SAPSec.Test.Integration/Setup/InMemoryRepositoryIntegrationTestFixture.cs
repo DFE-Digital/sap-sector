@@ -36,6 +36,7 @@ public class InMemoryRepositoryIntegrationTestFixture : IntegrationTestFixture
     protected override IntegrationTestsWebApplicationFactory CreateWebApplicationFactory() =>
         new InMemoryRepositoryIntegrationTestsWebApplicationFactory();
 
+
     public void ClearDownRepositories()
     {
         EstablishmentRepository.ClearDown();

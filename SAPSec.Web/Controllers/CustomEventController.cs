@@ -32,8 +32,6 @@ public class CustomEventController(ICustomEventService customEventService, IOpti
                 return BadRequest($"Unsupported event type: {eventData.EventType}");
         }
 
-        // Don't record the request from '/custom-event-tracking' as an additional web request event.
-        // Requests to the backend are already recorded as a web request event.
         return Ok();
     }
 
@@ -49,13 +47,6 @@ public class CustomEventController(ICustomEventService customEventService, IOpti
         if (eventData.LinkUrl.StartsWith(customEventLocations.Value.FeedbackForm))
         {
             await customEventService.SendCustomEvent(eventData, "feedback_link_click");
-
-            return Ok();
-        }
-
-        if (eventData.LinkUrl.Contains(customEventLocations.Value.SignIn))
-        {
-            await customEventService.SendCustomEvent(eventData, "cta_start_now_click");
 
             return Ok();
         }
