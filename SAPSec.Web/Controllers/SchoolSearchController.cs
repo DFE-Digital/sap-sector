@@ -17,7 +17,7 @@ public class SchoolSearchController(
 {
     private const int PageSize = 10;
     public const string Hint = "Enter a school name, URN, DfE number or UKPRN";
-    public const string NoResultsErrorMessage = "Enter a school name (minimum 3 characters), URN, DfE number or UKPRN";
+    public const string NoResultsErrorMessage = "Enter a school name (minimum 2 characters), URN, DfE number or UKPRN";
 
     [HttpGet]
     public async Task<IActionResult> Index(
@@ -33,7 +33,7 @@ public class SchoolSearchController(
         {
             if (page < 1) page = 1;
 
-            if (!string.IsNullOrWhiteSpace(query) && query.Length < 3)
+            if (!string.IsNullOrWhiteSpace(query) && query.Length < 2)
             {
                 ModelState.AddModelError("Query", NoResultsErrorMessage);
                 return View(new SchoolSearchResultsViewModel
@@ -157,7 +157,7 @@ public class SchoolSearchController(
     {
         using (logger.BeginScope(new { searchQueryViewModel }))
         {
-            if (string.IsNullOrWhiteSpace(searchQueryViewModel.Query) || searchQueryViewModel.Query.Length < 3)
+            if (string.IsNullOrWhiteSpace(searchQueryViewModel.Query) || searchQueryViewModel.Query.Length < 2)
             {
                 ModelState.AddModelError("Query", NoResultsErrorMessage);
             }

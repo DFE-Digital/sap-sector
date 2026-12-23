@@ -165,7 +165,7 @@ public class SchoolSearchControllerTests(JsonRepositoryIntegrationTestFixture fi
         var responseContent = await response.Content.ReadAsStringAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        responseContent.Should().Contain("Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        responseContent.Should().Contain("Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class SchoolSearchControllerTests(JsonRepositoryIntegrationTestFixture fi
     {
         var formData = new Dictionary<string, string>
         {
-            { "Query", "AB" }
+            { "Query", "A" }
         };
         var content = new FormUrlEncodedContent(formData);
 
@@ -181,7 +181,7 @@ public class SchoolSearchControllerTests(JsonRepositoryIntegrationTestFixture fi
         var responseContent = await response.Content.ReadAsStringAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        responseContent.Should().Contain("Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        responseContent.Should().Contain("Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
     }
 
     [Fact]
@@ -228,7 +228,7 @@ public class SchoolSearchControllerTests(JsonRepositoryIntegrationTestFixture fi
         var responseContent = await response.Content.ReadAsStringAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        responseContent.Should().Contain("Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        responseContent.Should().Contain("Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
     }
 
     [Fact]
@@ -319,7 +319,7 @@ public class SchoolSearchControllerTests(JsonRepositoryIntegrationTestFixture fi
     {
         var formData = new Dictionary<string, string>
         {
-            { "Query", "AB" } // Too short
+            { "Query", "A" } // Too short
         };
         var content = new FormUrlEncodedContent(formData);
 
@@ -343,7 +343,7 @@ public class SchoolSearchControllerTests(JsonRepositoryIntegrationTestFixture fi
         var responseContent = await response.Content.ReadAsStringAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        responseContent.Should().Contain("Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        responseContent.Should().Contain("Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
     }
 
     [Fact]
@@ -490,7 +490,7 @@ public class SchoolSearchControllerTests(JsonRepositoryIntegrationTestFixture fi
         var responseContent = await response.Content.ReadAsStringAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        responseContent.Should().Contain("Enter a school name (minimum 3 characters), URN, DfE number or UKPRN");
+        responseContent.Should().Contain("Enter a school name (minimum 2 characters), URN, DfE number or UKPRN");
     }
 
     [Fact]

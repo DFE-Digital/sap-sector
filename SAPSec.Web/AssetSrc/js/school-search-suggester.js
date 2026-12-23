@@ -89,20 +89,24 @@
 
     // debounce and/or cancel ongoing suggestions to prevent excessive requests
     let suggesting = false;
-    const source = debounce(
+    const source = window.debounce(
         (query, populateResults) => {
             const trimmedQuery = query.trim();
 
             if (suggesting) {
-                abortController.abort("Query updated");
+                abortController.abort();
                 abortController = new AbortController();
             }
 
-            if (trimmedQuery.length < 3) {
+            // the input may have been cleared/changed while this debounced call was pending
+            if (trimmedQuery.length < 2 || inputElement.value.trim() !== trimmedQuery) { 
                 populateResults([]);
+
                 return;
+
             }
 
+
             const targetElement = document.getElementById(targetElementId);
 
             if (numericRegex.test(trimmedQuery)) {
@@ -118,7 +122,10 @@
             suggesting = true;
             handleSuggest(trimmedQuery)
                 .then((results) => {
-                    populateResults(results);
+                    // discard responses for text that is no longer in the box
+                    if (inputElement.value.trim() === trimmedQuery) {
+                        populateResults(results);
+                    }
                 })
                 .catch((e) => {
                     if (e.name !== "AbortError") {
@@ -153,7 +160,7 @@
             defaultValue: inputElement.value ?? "",
             autoselect: false,
             displayMenu: "overlay",
-            minLength: 3,
+            minLength: 2,
             showAllValues: false,
             showNoOptionsFound: false,
             confirmOnBlur: false,
@@ -206,6 +213,18 @@
 
             inputElement.value = value;
 
+
+            // cancel any in-flight suggestion request once the text is too short
+
+            if ((value ?? "").trim().length < 2) {
+
+                abortController.abort();
+
+                abortController = new AbortController();
+
+            }
+
+
             // clear any previously selected school
             if (e.key !== "Enter") {
                 targetElement.value = "";
