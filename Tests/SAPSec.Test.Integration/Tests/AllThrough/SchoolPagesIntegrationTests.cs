@@ -421,7 +421,7 @@ public class SchoolPagesIntegrationTests(
 
         var page = await Fixture.RequestPageAsync(Routes.AllThroughSchool(Urn).Attendance);
 
-        var links = page.QuerySelectorAll(".app-school-page a").ToArray();
+        var links = page.QuerySelectorAll(".govuk-inset-text a").ToArray();
 
         links.Should().HaveCount(2);
         links[0].TextContent.Trim().Should().Be("View your education data (VYED) (opens in new tab)");
